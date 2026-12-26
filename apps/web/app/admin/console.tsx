@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAccount } from "../account";
 import { pageLabel, percent, send, useAction, useGet, useModel } from "../api";
 import { useT } from "../i18n";
 import type { Translate } from "../translate";
@@ -201,6 +202,10 @@ function Prompts() {
 
 export default function Console({ tab }: { tab: string }) {
   const t = useT();
+  const { user } = useAccount();
+  if (!user?.is_admin) {
+    return <Shell active="admin"><main className="page-content detail-content"><section className="panel"><Empty title={t("这里只有网站的管理者可以打开")}>{t("你的课程和学习功能不受影响。")}</Empty></section></main></Shell>;
+  }
   return (
     <Shell active="admin">
       <main className="page-content detail-content">

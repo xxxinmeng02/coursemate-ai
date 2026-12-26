@@ -19,7 +19,7 @@ def headers(provider="qwen", model="qwen3.8-flash", key=KEY):
 
 
 @pytest.fixture()
-def client(sqlite_factory, monkeypatch):
+def client(sqlite_factory, monkeypatch, sign_in):
     for name in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "LLM_INPUT_PRICE", "LLM_OUTPUT_PRICE", "LLM_EXTRA_BODY"):
         monkeypatch.delenv(name, raising=False)
 
@@ -29,7 +29,7 @@ def client(sqlite_factory, monkeypatch):
 
     app.dependency_overrides[get_db] = session
     app.dependency_overrides[get_session_factory] = lambda: sqlite_factory
-    yield TestClient(app)
+    yield sign_in(TestClient(app))
     app.dependency_overrides.clear()
 
 

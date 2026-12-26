@@ -45,7 +45,7 @@ def storage_dir(tmp_path, monkeypatch):
 
 
 @pytest.fixture()
-def client(db_session_factory, storage_dir):
+def client(db_session_factory, storage_dir, sign_in):
     """TestClient whose database dependency uses the SQLite session factory."""
 
     def override_get_db():
@@ -56,7 +56,7 @@ def client(db_session_factory, storage_dir):
     # Background processing opens its own sessions from this factory.
     app.dependency_overrides[get_session_factory] = lambda: db_session_factory
     with TestClient(app) as test_client:
-        yield test_client
+        yield sign_in(test_client)
     app.dependency_overrides.clear()
 
 

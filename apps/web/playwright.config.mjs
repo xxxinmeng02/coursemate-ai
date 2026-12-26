@@ -31,6 +31,11 @@ export default defineConfig({
     // The course cards turn slowly by themselves; keep them still so a click always lands.
     contextOptions: { reducedMotion: "reduce" },
     headless: true,
+    // Signed in as the owner of the fixture courses; tests/retrieval_ui_server.py knows this session.
+    storageState: { origins: [], cookies: [{
+      name: "coursemate_session", value: "ui-fixture-session", domain: "localhost", path: "/",
+      expires: -1, httpOnly: true, secure: false, sameSite: "Lax",
+    }] },
     viewport: { width: 1280, height: 900 },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
