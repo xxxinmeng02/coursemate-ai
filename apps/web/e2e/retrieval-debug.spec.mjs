@@ -10,27 +10,27 @@ async function openPanel(page, id = 1) {
   })).toBeVisible();
   const panel = page.locator(".retrieval-debug");
   await panel.locator("summary").click();
-  await expect(panel.getByLabel("Question", { exact: true })).toBeVisible();
+  await expect(panel.getByLabel("检索问题", { exact: true })).toBeVisible();
   return panel;
 }
 
 async function search(panel, query) {
-  await panel.getByLabel("Question", { exact: true }).fill(query);
-  await panel.getByRole("button", { name: "Search passages", exact: true }).click();
+  await panel.getByLabel("检索问题", { exact: true }).fill(query);
+  await panel.getByRole("button", { name: "检索原文", exact: true }).click();
 }
 
 test("home opens a real Course route and the debug panel toggles with the keyboard", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: `Open ${firstCourse}`, exact: true }).click();
+  await page.getByRole("link", { name: `打开 ${firstCourse}`, exact: true }).click();
   await expect(page).toHaveURL(/\/courses\/1$/);
   const panel = page.locator(".retrieval-debug");
-  await expect(panel.getByLabel("Question", { exact: true })).toBeHidden();
+  await expect(panel.getByLabel("检索问题", { exact: true })).toBeHidden();
   await panel.locator("summary").focus();
   await page.keyboard.press("Enter");
-  await expect(panel.getByLabel("Question", { exact: true })).toBeVisible();
+  await expect(panel.getByLabel("检索问题", { exact: true })).toBeVisible();
   await panel.locator("summary").focus();
   await page.keyboard.press("Enter");
-  await expect(panel.getByLabel("Question", { exact: true })).toBeHidden();
+  await expect(panel.getByLabel("检索问题", { exact: true })).toBeHidden();
 });
 
 test("blank questions are rejected locally without sending a search request", async ({ page }) => {
@@ -40,7 +40,7 @@ test("blank questions are rejected locally without sending a search request", as
     if (request.url().endsWith("/courses/1/search")) sent.push(request);
   });
   await search(panel, "   ");
-  await expect(panel.getByRole("alert")).toHaveText("Enter a question to search.");
+  await expect(panel.getByRole("alert")).toHaveText("请先输入问题。");
   expect(sent).toHaveLength(0);
 });
 
@@ -48,9 +48,9 @@ test("success trims the question, disables controls while loading, and renders o
   const panel = await openPanel(page);
   const requestPromise = page.waitForRequest((request) => request.url().endsWith("/courses/1/search"));
   await search(panel, "  Why doesn't DFS find the shortest route?  ");
-  await expect(panel.getByRole("button", { name: "Searching…" })).toBeDisabled();
-  await expect(panel.getByLabel("Question", { exact: true })).toBeDisabled();
-  await expect(panel.getByLabel("Top K")).toBeDisabled();
+  await expect(panel.getByRole("button", { name: "正在检索…" })).toBeDisabled();
+  await expect(panel.getByLabel("检索问题", { exact: true })).toBeDisabled();
+  await expect(panel.getByLabel("返回段数")).toBeDisabled();
   const request = await requestPromise;
   expect(request.method()).toBe("POST");
   expect(request.postDataJSON()).toEqual({
@@ -59,31 +59,31 @@ test("success trims the question, disables controls while loading, and renders o
   const hits = panel.locator(".retrieval-results > li");
   await expect(hits).toHaveCount(5);
   await expect(hits.nth(0)).toContainText("#1 · MIT6_006S20_lec10.pdf");
-  await expect(hits.nth(0)).toContainText("Page 2 · Score 0.8754");
-  await expect(hits.nth(0)).toContainText("Chunk #100 · Document #1");
-  await expect(hits.nth(1)).toContainText("Page unavailable");
+  await expect(hits.nth(0)).toContainText("页码 2 · 分数 0.8754");
+  await expect(hits.nth(0)).toContainText("段落 #100 · 资料 #1");
+  await expect(hits.nth(1)).toContainText("页码 未知");
   await expect(hits.nth(4)).toContainText("#5");
-  await expect(panel.getByText(/not answer confidence/)).toBeVisible();
-  await expect(panel.getByLabel("Question", { exact: true })).toBeEnabled();
+  await expect(panel.getByText(/不代表答案的可信度/)).toBeVisible();
+  await expect(panel.getByLabel("检索问题", { exact: true })).toBeEnabled();
   expect(await hits.nth(0).locator("pre").textContent()).toContain("\nReceived query:");
 });
 
 test("Top K changes are sent to the API and replace the old result set", async ({ page }) => {
   const panel = await openPanel(page);
-  await panel.getByLabel("Top K").selectOption("3");
+  await panel.getByLabel("返回段数").selectOption("3");
   await search(panel, "Check top k");
   await expect(panel.locator(".retrieval-results > li")).toHaveCount(3);
   await expect(panel.locator("pre").first()).toContainText("Received top_k: 3");
-  await panel.getByLabel("Top K").selectOption("10");
-  await panel.getByRole("button", { name: "Search passages", exact: true }).click();
+  await panel.getByLabel("返回段数").selectOption("10");
+  await panel.getByRole("button", { name: "检索原文", exact: true }).click();
   await expect(panel.locator(".retrieval-results > li")).toHaveCount(7);
   await expect(panel.locator("pre").first()).toContainText("Received top_k: 10");
-  await expect(panel.locator(".retrieval-results > li").last()).toContainText("Score -0.2046");
+  await expect(panel.locator(".retrieval-results > li").last()).toContainText("分数 -0.2046");
 });
 
 test("question input enforces the 2000-character limit", async ({ page }) => {
   const panel = await openPanel(page);
-  const question = panel.getByLabel("Question", { exact: true });
+  const question = panel.getByLabel("检索问题", { exact: true });
   await expect(question).toHaveAttribute("maxlength", "2000");
   await question.fill("x".repeat(2050));
   await expect(question).toHaveValue("x".repeat(2000));
@@ -94,8 +94,8 @@ test("empty candidates clear old results and explain the processing/backfill req
   await search(panel, "Show initial results");
   await expect(panel.locator(".retrieval-results > li")).toHaveCount(5);
   await search(panel, "__empty__");
-  await expect(panel.getByRole("status")).toContainText("No searchable passages returned.");
-  await expect(panel.getByRole("status")).toContainText("embeddings");
+  await expect(panel.getByRole("status")).toContainText("没有可检索的段落");
+  await expect(panel.getByRole("status")).toContainText("向量模型");
   await expect(panel.locator(".retrieval-results > li")).toHaveCount(0);
   await expect(panel.locator(".retrieval-query")).toContainText("__empty__");
 });
@@ -108,8 +108,8 @@ for (const [status, detail] of [
   test(`HTTP ${status} is visible and a later successful search recovers`, async ({ page }) => {
     const panel = await openPanel(page);
     await search(panel, `__${status}__`);
-    await expect(panel.getByRole("alert")).toHaveText(`Error ${status}: ${detail}`);
-    await expect(panel.getByRole("button", { name: "Search passages", exact: true })).toBeEnabled();
+    await expect(panel.getByRole("alert")).toHaveText(`错误 ${status}：${detail}`);
+    await expect(panel.getByRole("button", { name: "检索原文", exact: true })).toBeEnabled();
     await expect(panel.locator(".retrieval-results > li")).toHaveCount(0);
     await search(panel, "Retry after service error");
     await expect(panel.locator(".retrieval-results > li")).toHaveCount(5);
@@ -121,7 +121,7 @@ test("a failed network request is visible and retry works", async ({ page }) => 
   const panel = await openPanel(page);
   await page.route("**/courses/1/search", (route) => route.abort("failed"));
   await search(panel, "Network test");
-  await expect(panel.getByRole("alert")).toContainText("Cannot reach retrieval.");
+  await expect(panel.getByRole("alert")).toContainText("连不上检索服务");
   await page.unroute("**/courses/1/search");
   await search(panel, "Network recovered");
   await expect(panel.locator(".retrieval-results > li")).toHaveCount(5);
@@ -130,20 +130,20 @@ test("a failed network request is visible and retry works", async ({ page }) => 
 test("leaving a pending search aborts it and a second Course has fresh state", async ({ page }) => {
   const panel = await openPanel(page);
   await search(panel, "Pending search");
-  await expect(panel.getByRole("button", { name: "Searching…" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "正在检索…" })).toBeVisible();
   const failedRequest = page.waitForEvent("requestfailed", {
     predicate: (request) => request.url().endsWith("/courses/1/search"),
   });
-  await page.getByRole("link", { name: "All courses", exact: true }).click();
+  await page.getByRole("link", { name: "返回工作台", exact: true }).click();
   await failedRequest;
-  await page.getByRole("link", { name: `Open ${secondCourse}`, exact: true }).click();
+  await page.getByRole("link", { name: `打开 ${secondCourse}`, exact: true }).click();
   await expect(page.getByRole("heading", { name: secondCourse, exact: true })).toBeVisible();
   const nextPanel = page.locator(".retrieval-debug");
   await nextPanel.locator("summary").click();
-  await expect(nextPanel.getByLabel("Question", { exact: true })).toHaveValue("");
+  await expect(nextPanel.getByLabel("检索问题", { exact: true })).toHaveValue("");
   await expect(nextPanel.locator(".retrieval-results > li")).toHaveCount(0);
   await search(nextPanel, "Second course question");
-  await expect(nextPanel.getByRole("status")).toContainText("No searchable passages");
+  await expect(nextPanel.getByRole("status")).toContainText("没有可检索的段落");
 });
 
 test("PDF names and passage markup are rendered as plain text", async ({ page }) => {
@@ -158,7 +158,7 @@ for (const width of [375, 768, 1280]) {
   test(`results stay within the viewport at ${width}px including long names and unbroken text`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     const panel = await openPanel(page);
-    await panel.getByLabel("Top K").selectOption("3");
+    await panel.getByLabel("返回段数").selectOption("3");
     await search(panel, "Responsive layout test");
     await expect(panel.locator(".retrieval-results > li")).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -1,5 +1,5 @@
-import CourseList from "./course-list";
+import Home from "./home";
 
-export default function Home() {
-  return <CourseList />;
+export default function Page() {
+  return <Home />;
 }

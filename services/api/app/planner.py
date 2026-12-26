@@ -61,7 +61,8 @@ def build_items(
         items.append(Item(
             task["title"], task["kind"], task["minutes"],
             f"{due:%m-%d} 截止，留出一天余量" if due else "你自己添加的任务",
-            deadline, 0 if due else 2, task["id"]))
+            # Work due after the exam can wait until weak topics are covered.
+            deadline, 0 if due and due <= horizon else 2, task["id"]))
     for topic in mastery:
         if topic.level != "weak":
             continue
