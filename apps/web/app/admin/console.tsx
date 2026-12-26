@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAccount } from "../account";
 import { pageLabel, percent, send, useAction, useGet, useModel } from "../api";
 import { Empty, ErrorNote, Loading, ModelNotice, RichText, Shell } from "../ui";
 
@@ -193,6 +194,10 @@ function Prompts() {
 }
 
 export default function Console({ tab }: { tab: string }) {
+  const { user } = useAccount();
+  if (!user?.is_admin) {
+    return <Shell active="admin"><main className="page-content detail-content"><section className="panel"><Empty title="这里只有网站的管理者可以打开">你的课程和学习功能不受影响。</Empty></section></main></Shell>;
+  }
   return (
     <Shell active="admin">
       <main className="page-content detail-content">
