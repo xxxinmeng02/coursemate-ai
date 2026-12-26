@@ -48,7 +48,7 @@ test("a NetEase song plays through the music service and its cover becomes the b
     const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type" };
     if (pathname === "/cover") return route.fulfill({ headers, contentType: "image/png", body: PIXEL });
     const song = { id: ID, originalId: "123", title: "测试歌曲", artist: "测试歌手", cover: "https://p1.music.126.net/a.jpg", playable: true };
-    const replies = { "/status": { loggedIn: true, message: "" }, "/search": { songs: [song] }, "/state": { status: "playing", position: 1 } };
+    const replies = { "/status": { loggedIn: true, message: "" }, "/search": { songs: [song] }, "/state": { status: "playing", position: 1, duration: 100 } };
     return route.fulfill({ headers, json: replies[pathname] ?? { success: true } });
   });
   await page.goto("/");

@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { Readable } from "node:stream";
+import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -14,6 +15,9 @@ const ORIGINS = (process.env.MUSIC_BRIDGE_ORIGINS ?? "http://localhost:3000,http
 const COVER_HOST = /\.music\.126\.net$/;
 const ENCRYPTED_ID = /^[0-9A-Fa-f]{32}$/;
 const ORIGINAL_ID = /^\d{1,20}$/;
+
+/** ncm-cli starts its player in the background and can take a few seconds the first time. */
+const START_CHECKS = 8;
 
 class BridgeError extends Error {
   constructor(status, message) {
@@ -28,6 +32,9 @@ async function findCli() {
   const { stdout } = await promisify(exec)("npm root -g");
   return path.join(stdout.trim(), "@music163", "ncm-cli", "dist", "index.js");
 }
+
+/** ncm-cli finished without a JSON answer, so it is not known whether it did the work. */
+class NoReply extends BridgeError {}
 
 let cli;
 async function runCli(args) {
@@ -44,7 +51,7 @@ async function runCli(args) {
         return resolve(JSON.parse(stdout.slice(start)));
       } catch {
         const reason = /unknown command/.test(stderr) ? "ncm-cli 还不能使用这个功能，请先执行 ncm-cli login 登录。" : "ncm-cli 没有返回结果，请在终端里执行 ncm-cli state 看看提示。";
-        return reject(new BridgeError(502, reason));
+        return reject(new NoReply(502, reason));
       }
     });
   });
@@ -107,7 +114,29 @@ async function readJson(request) {
   }
 }
 
-function routes(run, fetchCover) {
+/** ncm-cli reports a paused song as stopped too; only a finished one is back at 0. */
+function toState(state) {
+  const position = Number(state?.position) || 0;
+  const duration = Number(state?.duration) || 0;
+  const paused = state?.status === "stopped" && position > 0 && position < duration - 1;
+  return { status: paused ? "paused" : String(state?.status ?? "stopped"), position, duration };
+}
+
+function routes(run, fetchCover, pause) {
+  const readState = async () => toState(check(await run(["state"])).state);
+  const play = async (args) => {
+    try {
+      return check(await run(args));
+    } catch (error) {
+      if (!(error instanceof NoReply)) throw error;
+      for (let tries = 0; tries < START_CHECKS; tries++) {
+        await pause(1000);
+        const state = await readState().catch(() => null);
+        if (state?.status === "playing") return { success: true };
+      }
+      throw error;
+    }
+  };
   const control = (command) => async (_query, request) => { await readJson(request); return check(await run([command])); };
   return {
     "GET /status": async () => {
@@ -120,14 +149,11 @@ function routes(run, fetchCover) {
       return { songs: findSongs(check(await run(["search", "song", `--keyword=${keyword}`, "--limit", "20"]))) };
     },
     "GET /daily": async () => ({ songs: findSongs(check(await run(["recommend", "daily", "--limit", "20"]))) }),
-    "GET /state": async () => {
-      const { state } = check(await run(["state"]));
-      return { status: String(state?.status ?? "stopped"), position: Number(state?.position) || 0 };
-    },
+    "GET /state": readState,
     "POST /play": async (_query, request) => {
       const { id, originalId } = await readJson(request);
       if (!ENCRYPTED_ID.test(id) || !ORIGINAL_ID.test(originalId)) throw new BridgeError(400, "歌曲编号不正确。");
-      return check(await run(["play", "--song", "--encrypted-id", id, "--original-id", originalId]));
+      return play(["play", "--song", "--encrypted-id", id, "--original-id", originalId]);
     },
     "POST /pause": control("pause"),
     "POST /resume": control("resume"),
@@ -144,8 +170,10 @@ function routes(run, fetchCover) {
   };
 }
 
-export function createBridge({ run = runCli, fetchCover = fetch, origins = ORIGINS } = {}) {
-  const table = routes(run, fetchCover);
+export { NoReply };
+
+export function createBridge({ run = runCli, fetchCover = fetch, origins = ORIGINS, pause = setTimeout } = {}) {
+  const table = routes(run, fetchCover, pause);
   return createServer(async (request, response) => {
     const reply = (status, body) => {
       response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });

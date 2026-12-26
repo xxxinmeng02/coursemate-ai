@@ -144,8 +144,13 @@ export async function play() {
     set({ playing: true, message: "" });
     if (track.kind === "netease") {
       sound?.stop();
-      if (loaded === track.id) await netease.resume().catch(() => netease.play(track.song));
-      else await netease.play(track.song);
+      if (loaded === track.id) {
+        await netease.resume().catch(() => netease.play(track.song));
+        heard = { ...heard, at: Date.now() };
+      } else {
+        heard = { id: track.id, position: 0, duration: 0, at: Date.now() };
+        await netease.play(track.song);
+      }
       loaded = track.id;
       if (mine === request) watchNetease(track.id);
       return;
@@ -168,6 +173,7 @@ export async function pause() {
   request++;
   clearTimeout(neteaseTimer);
   sound?.stop();
+  if (heard.id === state.current) heard = { ...heard, position: progress() * heard.duration, at: Date.now() };
   set({ playing: false });
   if (currentTrack(state).kind !== "netease") return;
   try {
@@ -222,6 +228,8 @@ export function setNeteaseSongs(songs: NeteaseSong[]) {
   set({ tracks: [...found, ...kept] });
 }
 
+/** Where the NetEase song was when it was last asked. */
+let heard = { id: "", position: 0, duration: 0, at: 0 };
 let neteaseTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** NetEase plays outside the page, so ask now and then whether the song has ended. */
@@ -232,9 +240,10 @@ function watchNetease(id: string) {
     const active = () => state.playing && state.current === id;
     if (!active()) return;
     try {
-      const { status } = await netease.state();
+      const { status, position, duration } = await netease.state();
       misses = 0;
       if (!active()) return;
+      heard = { id, position, duration, at: Date.now() };
       if (status === "playing") started = true;
       else if (status === "paused") return set({ playing: false });
       else if (started) { loaded = ""; return void skip(1); }
@@ -253,7 +262,13 @@ export function setNoise(kind: "rain" | "sea", volume: number) {
   player().setNoise(kind, volume, true);
 }
 
-export const progress = () => sound?.progress() ?? 0;
+/** Share of the song already played, from 0 to 1. */
+export function progress() {
+  if (currentTrack(state).kind !== "netease") return sound?.progress() ?? 0;
+  if (heard.id !== state.current || !heard.duration) return 0;
+  const since = state.playing ? (Date.now() - heard.at) / 1000 : 0;
+  return Math.min(1, (heard.position + since) / heard.duration);
+}
 
 export function levels(seconds: number): [number, number] {
   if (!state.playing) return [0, 0];
