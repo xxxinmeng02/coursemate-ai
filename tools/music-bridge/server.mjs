@@ -156,6 +156,11 @@ function routes(run, fetchCover, pause) {
       if (!ENCRYPTED_ID.test(id) || !ORIGINAL_ID.test(originalId)) throw new BridgeError(400, "歌曲编号不正确。");
       return play(["play", "--song", "--encrypted-id", id, "--original-id", originalId]);
     },
+    "POST /seek": async (_query, request) => {
+      const { position } = await readJson(request);
+      if (!Number.isInteger(position) || position < 0 || position > 86_400) throw new BridgeError(400, "跳转的位置不正确。");
+      return check(await run(["seek", String(position)]));
+    },
     "POST /pause": control("pause"),
     "POST /resume": control("resume"),
     // The page can only draw a cover into its background when this server passes it on.
