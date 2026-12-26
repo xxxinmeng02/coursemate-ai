@@ -196,7 +196,7 @@ export default function Console({ tab }: { tab: string }) {
   return (
     <Shell active="admin">
       <main className="page-content detail-content">
-        <h1 className="course-title">评测后台</h1>
+        <h1 className="admin-title">评测后台</h1>
         <nav className="tabs" aria-label="后台功能">{Object.entries(TABS).map(([key, label]) => <Link key={key} href={`/admin?tab=${key}`} aria-current={key === tab ? "page" : undefined}>{label}</Link>)}</nav>
         {tab === "cases" ? <Cases /> : tab === "usage" ? <Usage /> : tab === "prompts" ? <Prompts /> : <Evals />}
       </main>
