@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type CourseSummary = {
   id: number;
@@ -6,16 +6,37 @@ export type CourseSummary = {
   created_at: string;
 };
 
+export type ProcessingState = "processing" | "indexed" | "not_indexed" | "failed";
+
 export type DocumentSummary = {
   id: number;
   name: string;
   created_at: string;
   status: string;
+  processing_state: ProcessingState;
 };
 
 export type CourseDetail = CourseSummary & {
   documents: DocumentSummary[];
 };
+
+export type SearchResult = {
+  chunk_id: number;
+  text: string;
+  page_number: number | null;
+  document_id: number;
+  document_name: string;
+  score: number;
+};
+
+export function searchCourse(courseId: number, query: string, topK = 5, signal?: AbortSignal) {
+  return request<{ results: SearchResult[] }>(`/courses/${courseId}/search`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, top_k: topK }),
+    signal,
+  });
+}
 
 type FastApiError = {
   detail?: string | Array<{ msg?: string }>;
@@ -42,7 +63,7 @@ function errorMessage(payload: FastApiError | null, fallback: string) {
   return fallback;
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     cache: "no-store",
@@ -97,5 +118,11 @@ export function uploadDocument(courseId: number, file: File) {
   return request<DocumentSummary>(`/courses/${courseId}/documents`, {
     method: "POST",
     body: formData,
+  });
+}
+
+export function processDocument(courseId: number, documentId: number) {
+  return request<DocumentSummary>(`/courses/${courseId}/documents/${documentId}/process`, {
+    method: "POST",
   });
 }

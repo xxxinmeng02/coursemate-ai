@@ -32,7 +32,7 @@ The Courses workspace uses the real backend API for:
 - listing courses;
 - creating a course;
 - viewing course details, including documents and processing status;
-- uploading PDFs up to 10 MiB;
+- uploading PDF, PPTX, text and subtitle files up to 10 MiB;
 - deleting a course after confirmation.
 
 FastAPI error details are shown in the interface. Upload errors retain their
@@ -41,7 +41,32 @@ HTTP status so invalid PDFs (`400`), missing courses (`404`), duplicate files
 
 ## Verification
 
+Course detail pages include a collapsed **Retrieval debug** panel. It calls
+`POST /courses/{id}/search` with a query and top_k, and displays the returned
+chunks, PDF names, 1-based pages and cosine similarity scores. Scores are not
+answer confidence. No chat or LLM generation is included. An empty response may
+mean that parsing/backfill has not run; see the
+[real-course retrieval runbook](../../docs/REAL_COURSE_RETRIEVAL.md).
+
 ```bash
 npm run lint
+npm test
 npm run build
 ```
+
+## Browser interaction tests
+
+With the API Python requirements installed, stop other services using ports
+3000 and 8000, then run:
+
+```bash
+npx playwright install chromium --only-shell
+npm run test:e2e
+```
+
+The pretest builds with Webpack. Playwright then starts the web app and an
+isolated in-memory API fixture, runs a separate headless Chromium, and stops the
+test services. No real embedding requests or production database writes occur.
+The 15 cases cover retrieval results, errors, retries, cancellation and responsive
+layouts. See the [UI QA report](../../docs/RETRIEVAL_UI_QA.md) for screenshots and
+the distinction between UI testing and real retrieval quality.

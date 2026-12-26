@@ -1,7 +1,7 @@
-from datetime import datetime
-from typing import TYPE_CHECKING
+from datetime import date, datetime
+from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import DateTime, String, UniqueConstraint, func
+from sqlalchemy import Date, DateTime, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -23,6 +23,8 @@ class Course(Base):
         nullable=False,
         server_default=func.now(),
     )
+    exam_date: Mapped[Optional[date]] = mapped_column(Date)
+    daily_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=60, server_default="60")
     documents: Mapped[list["Document"]] = relationship(
         back_populates="course",
         cascade="all, delete-orphan",

@@ -1,0 +1,47 @@
+# The whole app: docker compose up --build, then open http://localhost:3000
+# There is no login, so every port is published to this computer only.
+name: coursemate
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: coursemate
+      POSTGRES_PASSWORD: coursemate_local
+      POSTGRES_DB: ai_course
+    volumes:
+      - coursemate_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coursemate -d ai_course"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: services/api
+      args:
+        LOCAL_EMBEDDINGS: ${LOCAL_EMBEDDINGS:-}
+    env_file:
+      - path: services/api/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://coursemate:coursemate_local@postgres:5432/ai_course
+    volumes:
+      - coursemate_files:/srv/storage
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build: apps/web
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  coursemate_db:
+  coursemate_files:

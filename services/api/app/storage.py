@@ -13,10 +13,16 @@ STORAGE_KEY_PREFIX = "storage"
 MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024
 UPLOAD_CHUNK_SIZE_BYTES = 1024 * 1024
 PDF_SIGNATURE = b"%PDF-"
+PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+# Browsers often report no useful type for these, so the bytes are checked instead.
+GENERIC_TYPES = {"", "application/octet-stream"}
+TEXT_EXTENSIONS = {"txt", "md", "srt", "vtt"}
+FILE_TYPES = {"pdf": "application/pdf", "pptx": PPTX_TYPE,
+              **{extension: "text/plain" for extension in TEXT_EXTENSIONS}}
 
 
 class InvalidPdfError(ValueError):
-    """Raised when an upload does not pass the PDF checks."""
+    """Raised when an upload does not pass the file type checks."""
 
 
 class DocumentTooLargeError(ValueError):
@@ -29,25 +35,48 @@ class StagedUpload:
 
     path: Path
     content_hash: str
+    extension: str = "pdf"
+
+    @property
+    def file_type(self) -> str:
+        return FILE_TYPES[self.extension]
 
 
-def storage_path_for_hash(content_hash: str) -> Path:
-    """Return the hash-derived filesystem path for a PDF."""
-    return STORAGE_DIR / f"{content_hash}.pdf"
+def storage_path_for_hash(content_hash: str, extension: str = "pdf") -> Path:
+    """Return the hash-derived filesystem path for a stored file."""
+    return STORAGE_DIR / f"{content_hash}.{extension}"
 
 
-def storage_key_for_hash(content_hash: str) -> str:
-    """Return the stable, database-safe key for a stored PDF."""
-    return f"{STORAGE_KEY_PREFIX}/{content_hash}.pdf"
+def storage_path_for_key(content_hash: str, storage_key: str) -> Path:
+    """Resolve a stored file; only the extension is taken from the key."""
+    extension = storage_key.rsplit(".", 1)[-1]
+    return storage_path_for_hash(content_hash, extension if extension in FILE_TYPES else "pdf")
+
+
+def storage_key_for_hash(content_hash: str, extension: str = "pdf") -> str:
+    """Return the stable, database-safe key for a stored file."""
+    return f"{STORAGE_KEY_PREFIX}/{content_hash}.{extension}"
+
+
+def _validated_extension(filename: str, content_type: str) -> str:
+    extension = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
+    if extension == "pdf" and content_type == "application/pdf":
+        return extension
+    if extension == "pptx" and content_type in {PPTX_TYPE, *GENERIC_TYPES}:
+        return extension
+    if extension in TEXT_EXTENSIONS and (
+        content_type.startswith("text/") or content_type in {*GENERIC_TYPES, "application/x-subrip"}
+    ):
+        return extension
+    raise InvalidPdfError("Only PDF files are accepted, plus PPTX, TXT, MD, SRT and VTT")
 
 
 async def stage_pdf_upload(upload: UploadFile) -> StagedUpload:
-    """Validate and stream a PDF upload into a temporary storage file."""
+    """Validate and stream an upload into a temporary storage file."""
     filename = upload.filename or ""
     content_type = (upload.content_type or "").split(";", 1)[0].lower()
 
-    if not filename.lower().endswith(".pdf") or content_type != "application/pdf":
-        raise InvalidPdfError("Only PDF files are accepted")
+    extension = _validated_extension(filename, content_type)
 
     STORAGE_DIR.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
@@ -82,10 +111,14 @@ async def stage_pdf_upload(upload: UploadFile) -> StagedUpload:
                 digest.update(chunk)
                 temporary_file.write(chunk)
 
-            if not bytes(signature_bytes).startswith(PDF_SIGNATURE):
+            if extension == "pdf" and not bytes(signature_bytes).startswith(PDF_SIGNATURE):
                 raise InvalidPdfError("File does not have a valid PDF signature")
+            if extension == "pptx" and not bytes(signature_bytes).startswith(b"PK"):
+                raise InvalidPdfError("File is not a valid PPTX")
+            if total_size == 0:
+                raise InvalidPdfError("File is empty")
 
-        return StagedUpload(path=temporary_path, content_hash=digest.hexdigest())
+        return StagedUpload(temporary_path, digest.hexdigest(), extension)
     except Exception:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
@@ -100,7 +133,7 @@ def promote_staged_upload(staged: StagedUpload) -> tuple[Path, bool]:
     The boolean indicates whether this request created the final file and may
     therefore clean it up if its database transaction fails.
     """
-    final_path = storage_path_for_hash(staged.content_hash)
+    final_path = storage_path_for_hash(staged.content_hash, staged.extension)
     try:
         os.link(staged.path, final_path)
     except FileExistsError:

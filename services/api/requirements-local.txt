@@ -1,0 +1,2 @@
+# Optional: free offline embeddings (EMBEDDING_PROVIDER=local)
+fastembed==0.10.0
