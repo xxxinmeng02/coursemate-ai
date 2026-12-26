@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
-import { createBridge, findSongs } from "./server.mjs";
+import { createBridge, findSongs, NoReply } from "./server.mjs";
 
 const ID = "330AC3639A5C32EE474A474D64654431";
 const PAGE = { Origin: "http://localhost:3000" };
@@ -12,7 +12,8 @@ let base;
 
 const server = createBridge({
   origins: ["http://localhost:3000"],
-  run: async (args) => { calls.push(args); return answer; },
+  run: async (args) => { calls.push(args); return typeof answer === "function" ? answer(args) : answer; },
+  pause: async () => {},
   fetchCover: async (url) => { covers.push(url); return new Response("picture", { headers: { "content-type": "image/jpeg" } }); },
 });
 
@@ -26,6 +27,12 @@ test("finds songs wherever the command puts them and skips entries without both 
   const songs = findSongs({ code: 200, data: { recordCount: 2, records: [song, { id: 5, name: "没有编号" }] } });
   assert.deepEqual(songs, [{ id: ID, originalId: "123", title: "起风了", artist: "甲 / 乙", cover: song.coverImgUrl, playable: true }]);
   assert.deepEqual(findSongs({ data: null }), []);
+});
+
+test("songs that play come first, and the artist is found when the short list is empty", () => {
+  const locked = { ...song, originalId: 7, artists: [], fullArtists: [{ name: "丙" }], playFlag: false };
+  const songs = findSongs({ data: { records: [locked, song] } });
+  assert.deepEqual(songs.map((item) => [item.originalId, item.artist, item.playable]), [["123", "甲 / 乙", true], ["7", "丙", false]]);
 });
 
 test("search passes the words as one argument, even when they look like an option", async () => {
@@ -52,6 +59,30 @@ test("play only accepts well-formed song ids", async () => {
   assert.equal((await play({ id: "--playlist", originalId: "1" })).status, 400);
   assert.equal((await play({ id: ID, originalId: "123" })).status, 200);
   assert.deepEqual(calls, [["play", "--song", "--encrypted-id", ID, "--original-id", "123"]]);
+});
+
+test("a paused song is told apart from a finished one", async () => {
+  const state = async (position) => {
+    answer = { success: true, state: { status: "stopped", position, duration: 162.9 } };
+    return (await (await fetch(`${base}/state`, { headers: PAGE })).json()).status;
+  };
+  assert.equal(await state(4.6), "paused");
+  assert.equal(await state(0), "stopped");
+});
+
+test("play waits for the player when ncm-cli gives no answer the first time", async () => {
+  const play = () => fetch(`${base}/play`, { method: "POST", headers: JSON_PAGE, body: JSON.stringify({ id: ID, originalId: "123" }) });
+  let status = "stopped";
+  answer = ([command]) => {
+    if (command === "play") throw new NoReply(502, "没有返回结果");
+    const reply = { success: true, state: { status, position: 0, duration: 100 } };
+    if (calls.length === 3) status = "playing";
+    return reply;
+  };
+  assert.equal((await play()).status, 200);
+  assert.equal(calls.filter(([command]) => command === "play").length, 1);
+  answer = ([command]) => { if (command === "play") throw new NoReply(502, "没有返回结果"); return { success: true, state: { status: "stopped" } }; };
+  assert.equal((await play()).status, 502);
 });
 
 test("a message from ncm-cli reaches the page", async () => {

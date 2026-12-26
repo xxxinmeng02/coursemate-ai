@@ -2,7 +2,7 @@
 const BRIDGE_URL = process.env.NEXT_PUBLIC_MUSIC_BRIDGE_URL ?? "http://127.0.0.1:8765";
 
 export type NeteaseSong = { id: string; originalId: string; title: string; artist: string; cover: string | null; playable: boolean };
-export type NeteaseState = { status: string; position: number };
+export type NeteaseState = { status: string; position: number; duration: number };
 
 /** The music service on this computer is not running, or refused the page. */
 export class BridgeOffline extends Error {}
