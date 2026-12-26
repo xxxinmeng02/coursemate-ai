@@ -79,6 +79,7 @@ function Netease({ tracks }: { tracks: Track[] }) {
   const [keyword, setKeyword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [nonePlay, setNonePlay] = useState(false);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -97,6 +98,7 @@ function Netease({ tracks }: { tracks: Track[] }) {
   const connect = () => run(async () => { setStep((await netease.status()).loggedIn ? "ready" : "login"); });
   const list = (load: () => ReturnType<typeof netease.daily>) => run(async () => {
     const songs = await load();
+    setNonePlay(songs.length > 0 && !songs.some((song) => song.playable));
     if (songs.length) setNeteaseSongs(songs);
     else setError("没有找到歌曲，换个词试试。");
   });
@@ -115,7 +117,7 @@ function Netease({ tracks }: { tracks: Track[] }) {
           </form>
           <button className="text-button" type="button" disabled={busy} onClick={() => void list(netease.daily)}>看看今天的推荐</button>
           <Songs tracks={tracks.filter((track) => !blocked.includes(track))} />
-          {blocked.length > 0 && blocked.length === tracks.length && <p className="notice">这次找到的歌都不能在这里播放，换个歌名或歌手试试。</p>}
+          {nonePlay && <p className="notice">这次找到的歌都不能在这里播放，换个歌名或歌手试试。</p>}
           {blocked.length > 0 && (
             <details>
               <summary>还有 {blocked.length} 首不能在这里播放</summary>

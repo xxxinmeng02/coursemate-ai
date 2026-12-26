@@ -43,12 +43,12 @@ test("a NetEase song plays through the music service and its cover becomes the b
   const sent = [];
   await page.route("http://127.0.0.1:8765/**", async (route) => {
     const request = route.request();
-    const { pathname } = new URL(request.url());
+    const { pathname, searchParams } = new URL(request.url());
     sent.push([pathname, request.postData()]);
     const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type" };
     if (pathname === "/cover") return route.fulfill({ headers, contentType: "image/png", body: PIXEL });
     const song = { id: ID, originalId: "123", title: "测试歌曲", artist: "测试歌手", cover: "https://p1.music.126.net/a.jpg", playable: true };
-    const replies = { "/status": { loggedIn: true }, "/search": { songs: [song, { ...song, id: ID.replace("3", "4"), title: "灰色歌曲", playable: false }] }, "/state": { status: "playing", position: 1, duration: 100 } };
+    const replies = { "/status": { loggedIn: true }, "/search": { songs: [...(searchParams.get("keyword") === "灰色" ? [] : [song]), { ...song, id: ID.replace("3", "4"), title: "灰色歌曲", playable: false }] }, "/state": { status: "playing", position: 1, duration: 100 } };
     return route.fulfill({ headers, json: replies[pathname] ?? { success: true } });
   });
   await page.goto("/");
@@ -61,6 +61,10 @@ test("a NetEase song plays through the music service and its cover becomes the b
   await page.getByRole("button", { name: /测试歌曲/ }).click();
   await expect.poll(() => scene(page)).toBe("mirror");
   await expect.poll(() => sent.some(([path]) => path === "/cover")).toBe(true);
+  // The song that is playing stays in the list, and the page still says that nothing new can be played.
+  await page.getByLabel("歌名或歌手").fill("灰色");
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await expect(page.getByText("这次找到的歌都不能在这里播放")).toBeVisible();
   await page.getByRole("button", { name: "关闭", exact: true }).click();
   await expect(page.locator(".music-now")).toContainText("测试歌曲");
   await page.getByRole("button", { name: "暂停", exact: true }).click();
