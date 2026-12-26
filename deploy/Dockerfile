@@ -32,5 +32,7 @@ COPY --from=web /web/public /srv/web/public
 
 COPY deploy/Caddyfile deploy/start.sh /srv/
 ENV NODE_ENV=production COOKIE_SECURE=1 PORT=7860
+# Enough for a few courses, while one account cannot fill a free 1 GB database.
+ENV MAX_DOCUMENTS_PER_USER=30 MAX_CHUNKS_PER_DOCUMENT=1500
 EXPOSE 7860
 CMD ["bash", "/srv/start.sh"]
