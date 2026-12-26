@@ -56,6 +56,8 @@ docker compose up --build
 
 放到公网时，必须使用 HTTPS，设置 `COOKIE_SECURE=1`，让网页和 API 位于同一个站点，并在公布网址前先注册管理者账号。
 
+要做成打开网址就能用的网站，按 [上线到公开网址](docs/DEPLOY.md) 操作。
+
 ## 技术结构
 
 ```mermaid
