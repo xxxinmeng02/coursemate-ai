@@ -210,5 +210,5 @@ export function createBridge({ run = runCli, fetchCover = fetch, origins = ORIGI
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  createBridge().listen(PORT, "127.0.0.1", () => console.log(`音乐服务已启动：http://127.0.0.1:${PORT}\n回到 CourseMate 打开“歌单”，点“连接网易云音乐”。按 Ctrl+C 停止。`));
+  createBridge().listen(PORT, "127.0.0.1", () => console.log(`音乐服务已启动：http://127.0.0.1:${PORT}\n回到 CourseMate 打开“歌单”，就能搜索网易云。按 Ctrl+C 停止。`));
 }
