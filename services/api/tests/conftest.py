@@ -8,11 +8,29 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 import app.models  # noqa: F401
+from app import accounts
 from app.database import Base
 from app.models.chunk import Chunk
 from app.models.content import Content
 from app.models.course import Course
 from app.models.document import Document
+from app.routers import accounts as accounts_router
+
+PASSWORD = "correct horse battery"
+
+
+@pytest.fixture()
+def sign_in(monkeypatch):
+    """Register an account, which also signs the client in. The first one owns existing courses."""
+    monkeypatch.setitem(accounts.SCRYPT, "n", 2)  # Real hashing is slow on purpose.
+    for limiter in (accounts_router.failed_logins, accounts_router.failed_addresses, accounts_router.registrations):
+        limiter.clear()
+
+    def register(client, email="first@example.com"):
+        response = client.post("/auth/register", json={"email": email, "password": PASSWORD})
+        assert response.status_code == 201, response.text
+        return client
+    return register
 
 
 @pytest.fixture()
