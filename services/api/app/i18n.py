@@ -29,6 +29,16 @@ def every_language(text: str, /, **values) -> list[str]:
 
 
 EN: dict[str, str] = {
+    # Accounts
+    "请先登录": "Sign in first",
+    "邮箱格式不正确": "This is not a valid email address",
+    "密码至少要 {n} 个字符": "The password needs at least {n} characters",
+    "这个邮箱已经注册过，请直接登录": "This email already has an account. Sign in instead",
+    "邮箱或密码不正确": "The email or password is wrong",
+    "尝试次数太多，请过一会儿再试": "Too many attempts. Please try again later",
+    "只有网站的管理者可以打开评测后台": "Only the site owner can open the evaluation pages",
+    "地址中的编号不正确": "The number in the address is not valid",
+    "这个网站不能使用 CourseMate 的接口": "This website may not use the CourseMate API",
     # Courses and files
     "课程不存在或已删除": "This course doesn't exist or has been deleted",
     "资料不存在或已删除": "This file doesn't exist or has been deleted",

@@ -18,13 +18,13 @@ CHINESE = re.compile(r"[\u4e00-\u9fff]")
 
 
 @pytest.fixture()
-def client(sqlite_factory):
+def client(sqlite_factory, sign_in):
     def session():
         with sqlite_factory() as db:
             yield db
 
     app.dependency_overrides[get_db] = session
-    yield TestClient(app)
+    yield sign_in(TestClient(app))
     app.dependency_overrides.clear()
 
 
@@ -64,3 +64,11 @@ def test_language_comes_from_the_request(client, header, language):
     assert response.json()["detail"] == (i18n.EN[text] if language == "en" else text)
     # One student's language never reaches the next request.
     assert client.get("/courses/999", headers={"Accept-Language": "zh"}).json()["detail"] == text
+
+
+def test_a_refusal_before_the_endpoint_is_translated_too(client):
+    client.cookies.clear()
+    english = {"Accept-Language": "en"}
+    assert client.get("/courses", headers=english).json()["detail"] == "Sign in first"
+    blocked = client.post("/auth/login", headers={**english, "Origin": "https://evil.example"}, json={})
+    assert blocked.json()["detail"] == "This website may not use the CourseMate API"

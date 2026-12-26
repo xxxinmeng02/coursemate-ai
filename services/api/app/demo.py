@@ -12,17 +12,18 @@ from app.i18n import every_language, t
 from app.models.content import Content
 from app.models.course import Course
 from app.models.document import Document
+from app.models.user import User
 
 
 def create_demo_course(
-    db: Session, session_factory: sessionmaker[Session], background_tasks: BackgroundTasks,
+    db: Session, user: User, session_factory: sessionmaker[Session], background_tasks: BackgroundTasks,
 ) -> int:
-    """Create the course once; calling again returns the existing one."""
+    """Create the course once per account; calling again returns the existing one."""
     manifest = json.loads((DEMO_DIR / "course.json").read_text(encoding="utf-8"))
-    course = db.scalar(select(Course).where(Course.name.in_(every_language(manifest["name"]))))
+    course = db.scalar(select(Course).where(Course.user_id == user.id, Course.name.in_(every_language(manifest["name"]))))
     if course is not None:
         return course.id
-    course = Course(name=t(manifest["name"]))
+    course = Course(user_id=user.id, name=t(manifest["name"]))
     db.add(course)
     storage.STORAGE_DIR.mkdir(parents=True, exist_ok=True)
     contents = []
