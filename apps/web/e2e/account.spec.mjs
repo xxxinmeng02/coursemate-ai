@@ -4,6 +4,7 @@ const OWNER_COURSE = "UI fixture - Retrieval interaction test";
 test.use({ storageState: { cookies: [], origins: [] } });
 
 async function register(page, email, password = "a long password") {
+  await expect(page.getByRole("heading", { name: "注册账号" })).toBeVisible(); // Not still the login form.
   await page.getByLabel("邮箱", { exact: true }).fill(email);
   await page.getByLabel("密码", { exact: true }).fill(password);
   await page.getByLabel("再输入一次密码").fill(password);
@@ -42,11 +43,11 @@ test("a visitor registers, sees only their own courses, signs out and signs in a
   await expect(page.getByRole("link", { name: "打开 My own course" })).toBeVisible();
 });
 
-test("signing in returns to the page that was asked for, but never to another website", async ({ page }) => {
+test("signing in returns to the page that was asked for, but never to another website", async ({ page }, info) => {
   await page.goto("/models");
   await expect(page).toHaveURL(/\/login\?next=%2Fmodels$/);
   await page.getByRole("link", { name: "注册一个" }).click();
-  await register(page, "returning@example.com");
+  await register(page, `returning${info.repeatEachIndex}@example.com`);
   await expect(page).toHaveURL(/\/models$/);
   await page.goto("/login?next=//evil.example");
   await expect(page).toHaveURL("http://localhost:3000/");
