@@ -44,12 +44,33 @@ test("clicking the progress bar jumps to that part of the song", async ({ page }
   await expect(page.locator(".music-progress")).toContainText("1:");
 });
 
-test("without the music service the page explains how to start it", async ({ page }) => {
+test("a pasted NetEase link opens the official player, shows its cover and needs no music service", async ({ page }) => {
   await page.route("http://127.0.0.1:8765/**", (route) => route.abort());
+  await page.route("https://music.163.com/**", (route) => route.fulfill({ contentType: "text/html", body: "player" }));
+  await page.route("**/netease-cover?**", (route) => route.fulfill({ contentType: "image/png", headers: { "X-Title": encodeURIComponent("起风了") }, body: PIXEL }));
   await page.goto("/");
   await page.getByRole("button", { name: "歌单", exact: true }).click();
-  await page.getByRole("button", { name: "连接网易云音乐" }).click();
-  await expect(page.getByText("node tools/music-bridge/server.mjs")).toBeVisible();
+  await expect(page.getByLabel("歌名或歌手")).toHaveCount(0);
+  await expect(page.getByText("node tools/")).toHaveCount(0);
+  await page.getByLabel("网易云链接").fill("https://163cn.tv/abc");
+  await page.getByRole("button", { name: "打开", exact: true }).click();
+  await expect(page.getByText("这是短链接")).toBeVisible();
+  await page.getByLabel("网易云链接").fill("https://music.163.com/#/song?id=1330348068");
+  await page.getByRole("button", { name: "打开", exact: true }).click();
+  const player = page.locator(".web-player iframe");
+  await expect(player).toHaveAttribute("src", "https://music.163.com/outchain/player?type=2&id=1330348068&auto=0&height=66");
+  await expect(page.locator(".music-now")).toContainText("起风了");
+  await expect.poll(() => scene(page)).toBe("mirror");
+  // Hiding the player and changing pages must not reload it, because that would stop the song.
+  await player.evaluate((frame) => { frame.dataset.same = "yes"; });
+  await page.getByRole("button", { name: "收起播放器" }).click();
+  await expect(player).toBeHidden();
+  await page.getByRole("link", { name: "专注", exact: true }).click();
+  await expect(page).toHaveURL(/focus$/);
+  await expect(player).toHaveAttribute("data-same", "yes");
+  await page.getByRole("button", { name: "停止", exact: true }).click();
+  await expect(player).toHaveCount(0);
+  await expect.poll(() => scene(page)).toBe("spine");
 });
 
 test("a NetEase song plays through the music service and its cover becomes the background", async ({ page }) => {
@@ -66,7 +87,6 @@ test("a NetEase song plays through the music service and its cover becomes the b
   });
   await page.goto("/");
   await page.getByRole("button", { name: "歌单", exact: true }).click();
-  await page.getByRole("button", { name: "连接网易云音乐" }).click();
   await page.getByLabel("歌名或歌手").fill("测试");
   await page.getByRole("button", { name: "搜索", exact: true }).click();
   await expect(page.getByText("还有 1 首不能在这里播放")).toBeVisible();

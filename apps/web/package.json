@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test app/course-api.test.mjs app/i18n.test.mjs",
+    "test": "node --test app/course-api.test.mjs app/i18n.test.mjs app/links.test.mjs",
     "pretest:e2e": "npm run build -- --webpack",
     "test:e2e": "playwright test"
   },

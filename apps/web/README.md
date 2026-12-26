@@ -50,7 +50,8 @@ between pages. To add a scene, write its GLSL in `shaders.ts`, describe it in
 `public/fonts` only contains the characters of the five headlines and the clock. A new
 headline falls back to a system font until its characters are added.
 
-NetEase Cloud Music plays through [`tools/music-bridge`](../../tools/music-bridge/README.md).
+A pasted NetEase link opens NetEase's own web player; `app/netease-cover` reads its name and cover for the background.
+Search and full playback control are optional and need [`tools/music-bridge`](../../tools/music-bridge/README.md).
 
 ## Languages
 
