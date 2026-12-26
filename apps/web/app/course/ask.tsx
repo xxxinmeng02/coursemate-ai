@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { pageLabel, send, useAction, useGet, type ChatMessage, type Citation, type Course } from "../api";
+import { useT } from "../i18n";
 import { TrashIcon } from "../icons";
 import { Empty, ErrorNote, Loading, ModelNotice, RichText } from "../ui";
 
@@ -20,6 +21,7 @@ function Passage({ citation }: { citation: Citation }) {
 function Answer({ message, busy, open, onOpen, onAsk }: {
   message: ChatMessage; busy: boolean; open: number | null; onOpen: (id: number | null) => void; onAsk: (question: string) => void;
 }) {
+  const t = useT();
   const [feedback, setFeedback] = useState(message.feedback);
   const [choosing, setChoosing] = useState(false);
   const action = useAction();
@@ -35,16 +37,16 @@ function Answer({ message, busy, open, onOpen, onAsk }: {
   const verified = message.citations.filter((item) => item.verified).length;
   return (
     <article className="bubble answer">
-      {message.status && NOTICES[message.status] && <p className="notice">{NOTICES[message.status]}</p>}
+      {message.status && NOTICES[message.status] && <p className="notice">{t(NOTICES[message.status])}</p>}
       <RichText text={message.content} onCite={onOpen} />
       {message.citations.length > 0 && (
         <div className="citations">
-          <h4>来源{message.status === "answered" && `（${verified} / ${message.citations.length} 条引文与原文一致）`}</h4>
+          <h4>{t("来源")}{message.status === "answered" && t("（{verified} / {citations} 条引文与原文一致）", { verified, citations: message.citations.length })}</h4>
           {message.citations.map((item) => (
             <div className="citation" key={item.id}>
               <button type="button" aria-expanded={open === item.id} onClick={() => onOpen(open === item.id ? null : item.id)}>
-                <span className="cite">{item.id}</span> {item.document_name} · {pageLabel(item.document_name, item.page)}
-                {message.status !== "retrieval_only" && <span className={`tag ${item.verified ? "tag-good" : "tag-warn"}`}>{item.verified ? "引文已核对" : "引文未核实"}</span>}
+                <span className="cite">{item.id}</span> {item.document_name} · {pageLabel(item.document_name, item.page, t)}
+                {message.status !== "retrieval_only" && <span className={`tag ${item.verified ? "tag-good" : "tag-warn"}`}>{item.verified ? t("引文已核对") : t("引文未核实")}</span>}
               </button>
               {open === item.id && <Passage citation={item} />}
             </div>
@@ -55,11 +57,11 @@ function Answer({ message, busy, open, onOpen, onAsk }: {
         <div className="row">{message.details.follow_ups?.map((text) => <button className="chip" type="button" key={text} disabled={busy} onClick={() => onAsk(text)}>{text}</button>)}</div>
       )}
       <footer className="answer-foot">
-        <span>{message.latency_ms !== null && `用时 ${(message.latency_ms / 1000).toFixed(1)} 秒`}</span>
-        <button className="text-button" type="button" aria-pressed={feedback === 1} disabled={Boolean(action.busy)} onClick={() => rate(1)}>{feedback === 1 ? "已标记有用" : "有用"}</button>
-        <button className="text-button" type="button" aria-pressed={feedback === -1} disabled={Boolean(action.busy)} onClick={() => setChoosing(!choosing)}>{feedback === -1 ? "已反馈问题" : "有问题"}</button>
+        <span>{message.latency_ms !== null && t("用时 {seconds} 秒", { seconds: (message.latency_ms / 1000).toFixed(1) })}</span>
+        <button className="text-button" type="button" aria-pressed={feedback === 1} disabled={Boolean(action.busy)} onClick={() => rate(1)}>{feedback === 1 ? t("已标记有用") : t("有用")}</button>
+        <button className="text-button" type="button" aria-pressed={feedback === -1} disabled={Boolean(action.busy)} onClick={() => setChoosing(!choosing)}>{feedback === -1 ? t("已反馈问题") : t("有问题")}</button>
       </footer>
-      {choosing && <div className="row" role="group" aria-label="问题类型">{REASONS.map((reason) => <button className="chip" type="button" key={reason} onClick={() => rate(-1, reason)}>{reason}</button>)}</div>}
+      {choosing && <div className="row" role="group" aria-label={t("问题类型")}>{REASONS.map((reason) => <button className="chip" type="button" key={reason} onClick={() => rate(-1, t(reason))}>{t(reason)}</button>)}</div>}
       <ErrorNote>{action.error}</ErrorNote>
     </article>
   );
@@ -68,6 +70,7 @@ function Answer({ message, busy, open, onOpen, onAsk }: {
 type Saved = { id: number; messages: ChatMessage[] };
 
 export default function Ask({ course, initial }: { course: Course; initial: number | null }) {
+  const t = useT();
   const history = useGet<{ id: number; title: string }[]>(`/courses/${course.id}/conversations`);
   const [active, setActive] = useState<number | null>(initial);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -75,10 +78,11 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState("");
   const [opened, setOpened] = useState<{ message: number; citation: number | null } | null>(null);
-  const [language, setLanguage] = useState("zh");
+  const [chosenLanguage, setLanguage] = useState("");
   const [detail, setDetail] = useState("standard");
   const action = useAction();
   const end = useRef<HTMLDivElement>(null);
+  const language = chosenLanguage || t.language;
   const ready = course.documents.some((item) => item.status === "ready");
 
   useEffect(() => {
@@ -131,17 +135,17 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
   return (
     <div className="ask-layout">
       {source && (
-        <aside className="panel source-panel" aria-label="原文">
-          <h2>原文</h2><p className="muted">{source.document_name} · {pageLabel(source.document_name, source.page)}</p>
+        <aside className="panel source-panel" aria-label={t("原文")}>
+          <h2>{t("原文")}</h2><p className="muted">{source.document_name} · {pageLabel(source.document_name, source.page, t)}</p>
           <Passage citation={source} />
         </aside>
       )}
-      <aside className="panel history" aria-label="历史对话">
-        <button className="button secondary" type="button" onClick={() => open(null)}>新对话</button>
+      <aside className="panel history" aria-label={t("历史对话")}>
+        <button className="button secondary" type="button" onClick={() => open(null)}>{t("新对话")}</button>
         {history.data?.map((item) => (
           <div className={`history-item ${item.id === active ? "active" : ""}`} key={item.id}>
             <button type="button" onClick={() => open(item.id)}>{item.title}</button>
-            <button className="icon-button" type="button" aria-label={`删除对话 ${item.title}`} onClick={() => void action.run("delete", async () => {
+            <button className="icon-button" type="button" aria-label={t("删除对话 {title}", { title: item.title })} onClick={() => void action.run("delete", async () => {
               await send("DELETE", `/conversations/${item.id}`);
               if (item.id === active) { setActive(null); setMessages([]); }
               history.reload();
@@ -150,28 +154,28 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
         ))}
       </aside>
       <section className="panel chat">
-        <ModelNotice>还没有连接大模型。现在可以免费查找原文，要生成回答需要连接你自己的大模型。</ModelNotice>
+        <ModelNotice>{t("还没有连接大模型。现在可以免费查找原文，要生成回答需要连接你自己的大模型。")}</ModelNotice>
         <div className="messages" aria-live="polite">
           {(loading || action.busy === "open") && <Loading />}
           {!loading && messages.length === 0 && !pending && action.busy !== "open" && (
-            <Empty title="问一个和这门课有关的问题">可以用中文问英文资料。回答只依据你上传的内容，每个来源都能点开核对。</Empty>
+            <Empty title={t("问一个和这门课有关的问题")}>{t("可以用中文问英文资料。回答只依据你上传的内容，每个来源都能点开核对。")}</Empty>
           )}
           {messages.map((message) => message.role === "user"
             ? <p className="bubble question" key={message.id}>{message.content}</p>
             : <Answer key={message.id} message={message} busy={Boolean(action.busy)} open={opened?.message === message.id ? opened.citation : null}
                 onOpen={(citation) => setOpened({ message: message.id, citation })} onAsk={ask} />)}
-          {pending && <><p className="bubble question">{pending}</p><Loading label="正在查找资料并核对引文…" /></>}
+          {pending && <><p className="bubble question">{pending}</p><Loading label={t("正在查找资料并核对引文…")} /></>}
           <div ref={end} />
         </div>
         <ErrorNote>{action.error}</ErrorNote>
         <form className="ask-form" onSubmit={(event: FormEvent) => { event.preventDefault(); ask(question); }}>
-          <textarea aria-label="你的问题" rows={2} maxLength={2000} value={question} disabled={!ready} onChange={(event) => setQuestion(event.target.value)}
-            placeholder={ready ? "例如：星型模型和雪花模型该怎么选？" : "先在“资料”里上传并处理完一份文件"}
+          <textarea aria-label={t("你的问题")} rows={2} maxLength={2000} value={question} disabled={!ready} onChange={(event) => setQuestion(event.target.value)}
+            placeholder={ready ? t("例如：星型模型和雪花模型该怎么选？") : t("先在“资料”里上传并处理完一份文件")}
             onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(question); } }} />
           <div className="row">
-            <label className="inline-field">语言 <select value={language} onChange={(event) => setLanguage(event.target.value)}><option value="zh">中文</option><option value="en">英文</option><option value="bilingual">中英对照</option></select></label>
-            <label className="inline-field">详细程度 <select value={detail} onChange={(event) => setDetail(event.target.value)}><option value="brief">简短</option><option value="standard">标准</option><option value="deep">详细</option></select></label>
-            <button className="button primary push" type="submit" disabled={!ready || !question.trim() || Boolean(action.busy)}>提问</button>
+            <label className="inline-field">{t("语言")} <select value={language} onChange={(event) => setLanguage(event.target.value)}><option value="zh">{t("中文")}</option><option value="en">{t("英文")}</option><option value="bilingual">{t("中英对照")}</option></select></label>
+            <label className="inline-field">{t("详细程度")} <select value={detail} onChange={(event) => setDetail(event.target.value)}><option value="brief">{t("简短")}</option><option value="standard">{t("标准")}</option><option value="deep">{t("详细")}</option></select></label>
+            <button className="button primary push" type="submit" disabled={!ready || !question.trim() || Boolean(action.busy)}>{t("提问")}</button>
           </div>
         </form>
       </section>

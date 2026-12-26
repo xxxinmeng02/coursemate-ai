@@ -1,3 +1,5 @@
+import { translate } from "../i18n";
+
 /** Talks to tools/music-bridge, which plays NetEase Cloud Music on this computer through ncm-cli. */
 const BRIDGE_URL = process.env.NEXT_PUBLIC_MUSIC_BRIDGE_URL ?? "http://127.0.0.1:8765";
 
@@ -14,10 +16,10 @@ async function call<T>(path: string, body?: object): Promise<T> {
       ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
       : { cache: "no-store" });
   } catch {
-    throw new BridgeOffline("没有连上音乐服务，请确认它正在运行。");
+    throw new BridgeOffline(translate("没有连上音乐服务，请确认它正在运行。"));
   }
   const reply = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(reply?.message ?? "音乐服务没有完成这个操作。");
+  if (!response.ok) throw new Error(translate(reply?.message ?? "音乐服务没有完成这个操作。"));
   return reply as T;
 }
 

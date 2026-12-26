@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
 from app.document_processing import processing_states, remove_unused_contents
+from app.i18n import t
 from app.models.course import Course
 from app.models.document import Document
 from app.embeddings import EmbeddingError
@@ -75,7 +76,7 @@ def create_course(payload: CourseCreate, db: Session = Depends(get_db)) -> Cours
 
     raise HTTPException(
         status_code=status.HTTP_409_CONFLICT,
-        detail="Could not generate a unique course name",
+        detail=t("没能给课程取一个不重复的名称，请换个名称"),
     )
 
 
@@ -97,7 +98,7 @@ def get_course(course_id: int, db: Session = Depends(get_db)) -> CourseDetail:
     if course is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Course not found",
+            detail=t("课程不存在或已删除"),
         )
 
     documents = sorted(course.documents, key=lambda doc: doc.id)
@@ -127,7 +128,7 @@ def update_course(course_id: int, payload: CourseSettings, db: Session = Depends
     """Save the exam date and daily study time used for planning."""
     course = db.get(Course, course_id)
     if course is None:
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=404, detail=t("课程不存在或已删除"))
     course.exam_date, course.daily_minutes = payload.exam_date, payload.daily_minutes
     db.commit()
     return course
@@ -141,7 +142,7 @@ def delete_course(course_id: int, db: Session = Depends(get_db)) -> Response:
     if course is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Course not found",
+            detail=t("课程不存在或已删除"),
         )
 
     content_ids = [document.content_id for document in course.documents]
@@ -159,7 +160,7 @@ def search_course_chunks(
         top_k = payload.top_k if "top_k" in payload.model_fields_set else get_default_top_k()
         results = search_course(db, course_id, payload.query, top_k)
     except CourseNotFoundError:
-        raise HTTPException(status_code=404, detail="Course not found") from None
+        raise HTTPException(status_code=404, detail=t("课程不存在或已删除")) from None
     except (EmbeddingError, RetrievalConfigurationError):
-        raise HTTPException(status_code=503, detail="Retrieval service unavailable") from None
+        raise HTTPException(status_code=503, detail=t("检索服务暂时不可用")) from None
     return SearchResponse(results=results)

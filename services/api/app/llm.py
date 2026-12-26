@@ -11,6 +11,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
+from app.i18n import t
 from app.models.learning import LLMCall
 from app.providers import PROVIDERS
 
@@ -57,11 +58,11 @@ def use_request_config(provider: str | None, model: str | None, api_key: str | N
         return
     service = PROVIDERS.get(provider or "")
     if service is None:
-        raise InvalidLLMSettingsError("不支持这个大模型服务，请在“连接大模型”页面重新选择")
+        raise InvalidLLMSettingsError(t("不支持这个大模型服务，请在“连接大模型”页面重新选择"))
     if not re.fullmatch(r"[A-Za-z0-9_.:/-]{1,100}", model or ""):
-        raise InvalidLLMSettingsError("模型名称不正确，请在“连接大模型”页面检查")
+        raise InvalidLLMSettingsError(t("模型名称不正确，请在“连接大模型”页面检查"))
     if not re.fullmatch(r"[\x21-\x7e]{8,500}", api_key or ""):
-        raise InvalidLLMSettingsError("密钥格式不正确，请在“连接大模型”页面重新粘贴")
+        raise InvalidLLMSettingsError(t("密钥格式不正确，请在“连接大模型”页面重新粘贴"))
     _request_config.set(LLMConfig(
         service.base_url, api_key, model, *service.price_in_cny(model),
         optional=service.optional, token_field=service.token_field))
@@ -79,7 +80,7 @@ def _server_config() -> LLMConfig | None:
         if not isinstance(extra, dict):
             raise ValueError
     except ValueError:
-        raise LLMError("模型配置有误：请检查 LLM_INPUT_PRICE、LLM_OUTPUT_PRICE 和 LLM_EXTRA_BODY") from None
+        raise LLMError(t("模型配置有误：请检查 LLM_INPUT_PRICE、LLM_OUTPUT_PRICE 和 LLM_EXTRA_BODY")) from None
     return LLMConfig(base_url.rstrip("/"), api_key, model, *prices, optional={
         "temperature": 0.2, "response_format": {"type": "json_object"}, **extra})
 
@@ -132,19 +133,19 @@ def _post(config: LLMConfig, messages: list[dict]) -> tuple[str, int, int]:
         if response.status_code in (400, 422) and config.optional:
             response = _send(config, body)  # This model may not accept every optional field.
     except httpx.TimeoutException:
-        raise LLMError("模型响应超时，请稍后重试") from None
+        raise LLMError(t("模型响应超时，请稍后重试")) from None
     except (httpx.HTTPError, httpx.InvalidURL):
-        raise LLMError("连不上模型服务。请检查网络，以及你所在的地区能否使用这个服务") from None
+        raise LLMError(t("连不上模型服务。请检查网络，以及你所在的地区能否使用这个服务")) from None
     if response.status_code >= 400:
-        raise LLMError(PROBLEMS.get(
-            response.status_code, f"模型服务返回错误（HTTP {response.status_code}），请检查密钥和模型名称，或稍后重试"))
+        raise LLMError(t(PROBLEMS.get(
+            response.status_code, "模型服务返回错误（HTTP {status}），请检查密钥和模型名称，或稍后重试"), status=response.status_code))
     try:
         body = response.json()
         text = body["choices"][0]["message"]["content"] or ""
         usage = body.get("usage") or {}
         return text, int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
     except (ValueError, KeyError, IndexError, TypeError):
-        raise LLMError("模型服务返回了无法识别的内容") from None
+        raise LLMError(t("模型服务返回了无法识别的内容")) from None
 
 
 def complete(
@@ -158,7 +159,7 @@ def complete(
     """
     config = get_llm_config()
     if config is None:
-        raise LLMNotConfiguredError("还没有连接大模型。请先在“连接大模型”页面填写你自己的密钥")
+        raise LLMNotConfiguredError(t("还没有连接大模型。请先在“连接大模型”页面填写你自己的密钥"))
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     started = time.perf_counter()
     input_tokens = output_tokens = 0
@@ -173,7 +174,7 @@ def complete(
                 break
             except ValidationError as exc:
                 if attempt:
-                    raise LLMError("模型输出的格式不正确，请重试") from None
+                    raise LLMError(t("模型输出的格式不正确，请重试")) from None
                 problems = "; ".join(
                     f"{'.'.join(map(str, item['loc']))}: {item['msg']}" for item in exc.errors()[:5])
                 messages += [{"role": "assistant", "content": text[:20000]},

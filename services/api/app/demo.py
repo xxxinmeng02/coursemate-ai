@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app import document_processing, storage
 from app.evaluation import DEMO_DIR
+from app.i18n import every_language, t
 from app.models.content import Content
 from app.models.course import Course
 from app.models.document import Document
@@ -18,10 +19,10 @@ def create_demo_course(
 ) -> int:
     """Create the course once; calling again returns the existing one."""
     manifest = json.loads((DEMO_DIR / "course.json").read_text(encoding="utf-8"))
-    course = db.scalar(select(Course).where(Course.name == manifest["name"]))
+    course = db.scalar(select(Course).where(Course.name.in_(every_language(manifest["name"]))))
     if course is not None:
         return course.id
-    course = Course(name=manifest["name"])
+    course = Course(name=t(manifest["name"]))
     db.add(course)
     storage.STORAGE_DIR.mkdir(parents=True, exist_ok=True)
     contents = []

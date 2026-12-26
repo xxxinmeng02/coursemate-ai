@@ -1,3 +1,5 @@
+import type { Translate } from "../translate";
+
 /** What a student needs to know before choosing a service. Facts were checked on the date the API reports. */
 export type Step = { title: string; text: string; link?: { label: string; href: string } };
 export type ProviderGuide = {
@@ -11,7 +13,6 @@ export type ProviderGuide = {
 
 const SEPARATE = "聊天网页的会员和 API 分开计费，买了会员通常也要另外充值。";
 const REGION = "官方支持地区不包括中国大陆和香港。请先确认你所在的地区可以使用。";
-const USD = "需要一张支持外币付款的银行卡。";
 
 export const PROVIDERS: ProviderGuide[] = [
   {
@@ -51,7 +52,7 @@ export const PROVIDERS: ProviderGuide[] = [
     summary: "使用 OpenAI 的 API，需要预先充值，最低 5 美元。",
     steps: [
       { title: "注册平台账号", text: "登录 OpenAI 的 API 平台。它和 ChatGPT 网页是两个入口。", link: { label: "打开 API 平台", href: "https://platform.openai.com/" } },
-      { title: "充值", text: `在 Billing 页面购买额度，最低 5 美元，通常一年内有效。不想自动扣款，请确认自动充值是关闭的。${USD}`, link: { label: "打开 Billing 页面", href: "https://platform.openai.com/settings/organization/billing/overview" } },
+      { title: "充值", text: "在 Billing 页面购买额度，最低 5 美元，通常一年内有效。不想自动扣款，请确认自动充值是关闭的。需要一张支持外币付款的银行卡。", link: { label: "打开 Billing 页面", href: "https://platform.openai.com/settings/organization/billing/overview" } },
       { title: "创建密钥", text: "在 API keys 页面新建密钥，并马上复制保存。", link: { label: "打开 API keys 页面", href: "https://platform.openai.com/api-keys" } },
     ],
     notes: [REGION, "ChatGPT Plus 和 API 分开计费。Pro 和 Business 会员可能有附赠的 API 额度，可以在 Billing 页面查看。"],
@@ -61,7 +62,7 @@ export const PROVIDERS: ProviderGuide[] = [
     summary: "使用 Anthropic 的 API，需要预先购买额度。",
     steps: [
       { title: "注册平台账号", text: "登录 Claude 开发者平台。它和 Claude 聊天网页是两个入口。", link: { label: "打开开发者平台", href: "https://platform.claude.com/" } },
-      { title: "充值", text: `在 Billing 页面点“Buy credits”购买额度。额度一年内有效，不能退款。不想自动扣款，请不要打开自动充值。${USD}`, link: { label: "打开 Billing 页面", href: "https://platform.claude.com/spending/billing" } },
+      { title: "充值", text: "在 Billing 页面点“Buy credits”购买额度。额度一年内有效，不能退款。不想自动扣款，请不要打开自动充值。需要一张支持外币付款的银行卡。", link: { label: "打开 Billing 页面", href: "https://platform.claude.com/spending/billing" } },
       { title: "创建密钥", text: "在 API keys 页面新建密钥，并马上复制保存。", link: { label: "打开 API keys 页面", href: "https://platform.claude.com/keys/api-keys" } },
     ],
     notes: [REGION, SEPARATE, "Claude 会先思考再回答，思考也按输出计费，实际费用会比估算高。"],
@@ -72,7 +73,7 @@ export const PROVIDERS: ProviderGuide[] = [
     steps: [
       { title: "登录 Google AI Studio", text: "用 Google 账号登录，并接受服务条款。新账号默认是免费档。", link: { label: "打开 AI Studio", href: "https://aistudio.google.com/" } },
       { title: "创建密钥", text: "在 API Keys 页面创建并复制密钥。用免费档的话，到这里就可以了。", link: { label: "打开 API Keys 页面", href: "https://aistudio.google.com/apikey" } },
-      { title: "需要时再充值", text: `想提高次数限制，或者不希望内容被用于改进产品，就在项目旁点“Set up billing”。最低预付 5 美元，12 个月内有效。${USD}`, link: { label: "查看付费说明", href: "https://ai.google.dev/gemini-api/docs/billing" } },
+      { title: "需要时再充值", text: "想提高次数限制，或者不希望内容被用于改进产品，就在项目旁点“Set up billing”。最低预付 5 美元，12 个月内有效。需要一张支持外币付款的银行卡。", link: { label: "查看付费说明", href: "https://ai.google.dev/gemini-api/docs/billing" } },
     ],
     notes: [REGION, "用免费档时，不要上传不能公开的课件。", "Gemini 会先思考再回答，思考也按输出计费，付费时实际费用会比估算高。"],
   },
@@ -88,6 +89,6 @@ export function questionCost(model: ModelPrice) {
   return (3000 * model.input_price + 700 * model.output_price) / 1_000_000;
 }
 
-export function yuan(value: number) {
-  return value < 0.01 ? "不到 1 分钱" : `约 ${(value * 100).toFixed(value < 0.1 ? 1 : 0).replace(/\.0$/, "")} 分钱`;
+export function yuan(value: number, t: Translate) {
+  return t(value < 0.01 ? "不到 1 分钱" : "约 {fen} 分钱", { fen: (value * 100).toFixed(value < 0.1 ? 1 : 0).replace(/\.0$/, ""), yuan: value.toFixed(value < 0.1 ? 3 : 2) });
 }

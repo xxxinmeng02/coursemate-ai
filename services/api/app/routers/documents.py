@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app import document_processing, storage
 from app.database import get_db, get_session_factory
+from app.i18n import t
 from app.models.content import Content
 from app.models.course import Course
 from app.models.document import Document
@@ -35,7 +36,7 @@ async def upload_document(
     if db.get(Course, course_id) is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Course not found",
+            detail=t("课程不存在或已删除"),
         )
 
     staged_upload: storage.StagedUpload | None = None
@@ -73,7 +74,7 @@ async def upload_document(
             if duplicate_document is not None:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail="This document is already attached to the course",
+                    detail=t("这份资料已经在这门课里了"),
                 )
 
             document = Document(
@@ -112,7 +113,7 @@ async def upload_document(
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Could not save document",
+            detail=t("资料没有保存成功，请重试"),
         ) from exc
     finally:
         storage.discard_staged_upload(staged_upload)
@@ -145,7 +146,7 @@ def retry_document_processing(
     if document is None or document.course_id != course_id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Document not found",
+            detail=t("资料不存在或已删除"),
         )
 
     content = document.content
@@ -153,12 +154,12 @@ def retry_document_processing(
     if state not in document_processing.RETRYABLE_STATES:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Document is {state.replace('_', ' ')}",
+            detail=t("这份资料不需要重新处理"),
         )
     if content.status == "pending_cleanup":
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Document content is being removed",
+            detail=t("这份资料正在删除"),
         )
 
     if document_processing.claim(content.id):
@@ -171,7 +172,7 @@ def retry_document_processing(
 def _course_document(db: Session, course_id: int, document_id: int) -> Document:
     document = db.get(Document, document_id)
     if document is None or document.course_id != course_id:
-        raise HTTPException(status_code=404, detail="Document not found")
+        raise HTTPException(status_code=404, detail=t("资料不存在或已删除"))
     return document
 
 
@@ -204,7 +205,7 @@ def preview_document(course_id: int, document_id: int, db: Session = Depends(get
     try:
         pages = content_pages(document.content)
     except Exception:
-        raise HTTPException(status_code=409, detail="无法读取这份资料的文字") from None
+        raise HTTPException(status_code=409, detail=t("无法读取这份资料的文字")) from None
     return {"id": document.id, "name": document.name, "pages": pages}
 
 
