@@ -5,9 +5,9 @@ import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { useT } from "../i18n";
 import { ErrorNote } from "../ui";
 import { Cover } from "./cover";
-import { BridgeOffline, hasBridge, netease } from "./netease";
+import { hasBridge, netease } from "./netease";
 import { EFFECTS, LAYOUTS, SCENES, thumbnail, type EffectId, type LayoutId, type SceneId } from "./scenes";
-import { addFiles, change, choose, chooseEffect, chooseScene, openDrawer, replaceCover, setNeteaseSongs, setNoise, trackArtist, trackTitle, useImmersive, type Track } from "./store";
+import { addFiles, change, choose, chooseEffect, chooseScene, openDrawer, openLink, replaceCover, setNeteaseSongs, setNoise, trackArtist, trackTitle, useImmersive, type Track } from "./store";
 
 function Drawer({ title, children }: { title: string; children: ReactNode }) {
   const t = useT();
@@ -78,62 +78,82 @@ function Songs({ tracks }: { tracks: Track[] }) {
   );
 }
 
-function Netease({ tracks }: { tracks: Track[] }) {
+/** Works for everyone: nothing to install and nobody to sign in. */
+function NeteaseLinks({ tracks }: { tracks: Track[] }) {
   const t = useT();
-  const [step, setStep] = useState<"start" | "offline" | "login" | "ready">(tracks.length ? "ready" : "start");
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const wrong = openLink(text);
+    setError(wrong ?? "");
+    if (wrong) return;
+    setText("");
+    openDrawer(null);
+  }
+  return (
+    <>
+      <p className="muted">{t("在网易云音乐里找到喜欢的歌、专辑或歌单，复制链接贴到这里。不用安装，也不用登录。")}</p>
+      <form className="song-search" onSubmit={submit}>
+        <input aria-label={t("网易云链接")} placeholder="https://music.163.com/song?id=…" maxLength={2000} value={text} onChange={(event) => setText(event.target.value)} />
+        <button className="button primary" type="submit" disabled={!text.trim()}>{t("打开")}</button>
+      </form>
+      <ErrorNote>{error && t(error)}</ErrorNote>
+      <Songs tracks={tracks} />
+    </>
+  );
+}
+
+/** Search through the music service, only shown on a computer where it is running. */
+function NeteaseSearch({ tracks }: { tracks: Track[] }) {
+  const t = useT();
+  const [ready, setReady] = useState(tracks.length > 0);
   const [keyword, setKeyword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [nonePlay, setNonePlay] = useState(false);
 
-  async function run(action: () => Promise<void>) {
+  useEffect(() => {
+    let current = true;
+    netease.status().then(({ loggedIn }) => { if (current) setReady(loggedIn); }, () => { if (current) setReady(false); });
+    return () => { current = false; };
+  }, []);
+
+  async function list(load: () => ReturnType<typeof netease.daily>) {
     setBusy(true);
     setError("");
     try {
-      await action();
+      const songs = await load();
+      setNonePlay(songs.length > 0 && !songs.some((song) => song.playable));
+      if (songs.length) setNeteaseSongs(songs);
+      else setError(t("没有找到歌曲，换个词试试。"));
     } catch (reason) {
-      if (reason instanceof BridgeOffline) setStep("offline");
-      else setError(reason instanceof Error ? reason.message : t("没有完成，请再试一次。"));
+      setError(reason instanceof Error ? reason.message : t("没有完成，请再试一次。"));
     } finally {
       setBusy(false);
     }
   }
 
+  if (!ready) return null;
   const blocked = tracks.filter((track) => track.kind === "netease" && !track.song.playable);
-  const connect = () => run(async () => { setStep((await netease.status()).loggedIn ? "ready" : "login"); });
-  const list = (load: () => ReturnType<typeof netease.daily>) => run(async () => {
-    const songs = await load();
-    setNonePlay(songs.length > 0 && !songs.some((song) => song.playable));
-    if (songs.length) setNeteaseSongs(songs);
-    else setError(t("没有找到歌曲，换个词试试。"));
-  });
-
   return (
     <>
-      <h3>{t("网易云音乐")}</h3>
-      {step === "start" && <p className="muted">{t("搜索网易云的歌，背景会换成它的专辑封面。声音由你电脑上的网易云官方工具播放。")}</p>}
-      {step === "offline" && <div className="notice"><p>{t("还没有连上电脑上的音乐服务。")}</p><p>{t("打开终端，进入项目文件夹，执行下面这行，再点“重新连接”。第一次使用要先安装，步骤在同一个文件夹的 README.md 里。")}</p><code>node tools/music-bridge/server.mjs</code></div>}
-      {step === "login" && <div className="notice"><p>{t("音乐服务已经连上，但还没有登录网易云。在终端执行下面这行，用手机上的网易云音乐扫码，再点“重新连接”。")}</p><code>ncm-cli login</code></div>}
-      {step === "ready" ? (
-        <>
-          <form className="song-search" onSubmit={(event: FormEvent) => { event.preventDefault(); if (keyword.trim()) void list(() => netease.search(keyword.trim())); }}>
-            <input aria-label={t("歌名或歌手")} placeholder={t("歌名或歌手")} maxLength={100} value={keyword} onChange={(event) => setKeyword(event.target.value)} />
-            <button className="button primary" type="submit" disabled={busy || !keyword.trim()}>{t("搜索")}</button>
-          </form>
-          <button className="text-button" type="button" disabled={busy} onClick={() => void list(netease.daily)}>{t("看看今天的推荐")}</button>
-          <Songs tracks={tracks.filter((track) => !blocked.includes(track))} />
-          {nonePlay && <p className="notice">{t("这次找到的歌都不能在这里播放，换个歌名或歌手试试。")}</p>}
-          {blocked.length > 0 && (
-            <details>
-              <summary>{t("还有 {n} 首不能在这里播放", { n: blocked.length })}</summary>
-              <p className="muted">{t("网易云的官方工具受版权限制，不是每首歌都能放，有会员也一样。可以换个版本，或用下面的“选择歌曲”播放你自己的文件。")}</p>
-              <Songs tracks={blocked} />
-            </details>
-          )}
-          <p className="muted">{t("正在使用这台电脑上登录的网易云账号。换成自己的账号：在终端先执行下面第一行，再执行第二行。")}</p>
-          <p className="muted"><code>ncm-cli logout</code><br /><code>ncm-cli login</code></p>
-        </>
-      ) : <button className="button secondary" type="button" disabled={busy} onClick={() => void connect()}>{busy ? t("正在连接…") : step === "start" ? t("连接网易云音乐") : t("重新连接")}</button>}
+      <h3>{t("搜索网易云")}</h3>
+      <form className="song-search" onSubmit={(event: FormEvent) => { event.preventDefault(); if (keyword.trim()) void list(() => netease.search(keyword.trim())); }}>
+        <input aria-label={t("歌名或歌手")} placeholder={t("歌名或歌手")} maxLength={100} value={keyword} onChange={(event) => setKeyword(event.target.value)} />
+        <button className="button primary" type="submit" disabled={busy || !keyword.trim()}>{t("搜索")}</button>
+      </form>
+      <button className="text-button" type="button" disabled={busy} onClick={() => void list(netease.daily)}>{t("看看今天的推荐")}</button>
+      <Songs tracks={tracks.filter((track) => !blocked.includes(track))} />
+      {nonePlay && <p className="notice">{t("这次找到的歌都不能在这里播放，换个歌名或歌手试试。")}</p>}
+      {blocked.length > 0 && (
+        <details>
+          <summary>{t("还有 {n} 首不能在这里播放", { n: blocked.length })}</summary>
+          <p className="muted">{t("网易云的官方工具受版权限制，不是每首歌都能放，有会员也一样。可以换个版本，或用下面的“选择歌曲”播放你自己的文件。")}</p>
+          <Songs tracks={blocked} />
+        </details>
+      )}
+      <p className="muted">{t("搜索和播放用的是这台电脑上登录的网易云账号。")}</p>
       <ErrorNote>{error}</ErrorNote>
     </>
   );
@@ -147,7 +167,9 @@ function MusicDrawer() {
   return (
     <Drawer title={t("歌单")}>
       {message && <p className="notice" role="status">{message}</p>}
-      {hasBridge() && <Netease tracks={only("netease")} />}
+      <h3>{t("网易云音乐")}</h3>
+      <NeteaseLinks tracks={only("web")} />
+      {hasBridge() && <NeteaseSearch tracks={only("netease")} />}
       <h3>{t("你自己的歌")}</h3>
       <p className="muted">{t("选择电脑里的音频文件，文件自带的封面会成为背景。文件只在这个浏览器里打开，不会上传，关闭页面后要重新选择。")}</p>
       <div className="row">
