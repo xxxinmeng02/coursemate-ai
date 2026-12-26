@@ -89,6 +89,7 @@ embedding 服务。退出 2 表示 Course 材料不符；退出 1 表示解析�
 保持 API 运行，从仓库根目录执行（替换 Course ID）：
 
 ```powershell
+# 先登录网页，把浏览器里名为 coursemate_session 的 Cookie 值放进环境变量 COURSEMATE_SESSION
 services/api/.venv/Scripts/python.exe evals/retrieval/evaluate_mit.py run --course-id 123 --top-k 5 --embedding-record evals/retrieval/embedding-configs/openai-small-v1.json --output evals/retrieval/results/mit-6006-openai-full-run1.json
 ```
 

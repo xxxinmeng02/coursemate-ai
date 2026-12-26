@@ -3,10 +3,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.accounts import current_user
 from app.database import get_db
 from app.document_processing import processing_states, remove_unused_contents
 from app.models.course import Course
 from app.models.document import Document
+from app.models.user import User
 from app.embeddings import EmbeddingError
 from app.retrieval import CourseNotFoundError, search_course
 from app.schemas.retrieval import (
@@ -25,8 +27,8 @@ router = APIRouter(prefix="/courses", tags=["courses"])
 MAX_NAME_ATTEMPTS = 5
 
 
-def _next_available_name(db: Session, base_name: str) -> str:
-    """Return the first unused name following the ``Base (1)`` convention.
+def _next_available_name(db: Session, user: User, base_name: str) -> str:
+    """Return the user's first unused name following the ``Base (1)`` convention.
 
     Existing names that equal ``base_name`` or start with ``base_name + " ("``
     are considered taken. The lowest free numeric suffix is chosen so deleted
@@ -36,7 +38,8 @@ def _next_available_name(db: Session, base_name: str) -> str:
     existing = set(
         db.execute(
             select(Course.name).where(
-                (Course.name == base_name) | Course.name.startswith(prefix)
+                Course.user_id == user.id,
+                (Course.name == base_name) | Course.name.startswith(prefix),
             )
         )
         .scalars()
@@ -53,13 +56,15 @@ def _next_available_name(db: Session, base_name: str) -> str:
 
 
 @router.post("", response_model=CourseSummary, status_code=status.HTTP_201_CREATED)
-def create_course(payload: CourseCreate, db: Session = Depends(get_db)) -> Course:
+def create_course(
+    payload: CourseCreate, user: User = Depends(current_user), db: Session = Depends(get_db),
+) -> Course:
     """Create a course, generating a unique name on exact duplicates."""
     base_name = payload.name
 
     for _ in range(MAX_NAME_ATTEMPTS):
-        name = _next_available_name(db, base_name)
-        course = Course(name=name)
+        name = _next_available_name(db, user, base_name)
+        course = Course(user_id=user.id, name=name)
         db.add(course)
 
         try:
@@ -80,9 +85,9 @@ def create_course(payload: CourseCreate, db: Session = Depends(get_db)) -> Cours
 
 
 @router.get("", response_model=list[CourseSummary])
-def list_courses(db: Session = Depends(get_db)) -> list[Course]:
-    """Return the list of courses without loading documents or chunks."""
-    return list(db.execute(select(Course).order_by(Course.id)).scalars().all())
+def list_courses(user: User = Depends(current_user), db: Session = Depends(get_db)) -> list[Course]:
+    """Return the user's courses without loading documents or chunks."""
+    return list(db.execute(select(Course).where(Course.user_id == user.id).order_by(Course.id)).scalars().all())
 
 
 @router.get("/{course_id}", response_model=CourseDetail)

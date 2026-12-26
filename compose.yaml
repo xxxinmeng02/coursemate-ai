@@ -1,5 +1,5 @@
 # The whole app: docker compose up --build, then open http://localhost:3000
-# There is no login, so every port is published to this computer only.
+# Every port is published to this computer only. For a public site put HTTPS in front and set COOKIE_SECURE=1.
 name: coursemate
 
 services:

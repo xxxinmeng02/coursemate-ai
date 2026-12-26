@@ -6,9 +6,10 @@ from app.models.learning import (
     Assignment, BadCase, Conversation, EvalResult, EvalRun, LLMCall, Message,
     QuizAttempt, QuizQuestion, StudySet, Task,
 )
+from app.models.user import LoginSession, User
 
 __all__ = [
     "Assignment", "BadCase", "Chunk", "Content", "Conversation", "Course", "Document",
-    "EvalResult", "EvalRun", "LLMCall", "Message", "QuizAttempt", "QuizQuestion",
-    "StudySet", "Task",
+    "EvalResult", "EvalRun", "LLMCall", "LoginSession", "Message", "QuizAttempt",
+    "QuizQuestion", "StudySet", "Task", "User",
 ]

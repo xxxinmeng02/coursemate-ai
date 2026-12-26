@@ -8,25 +8,17 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import evaluation, llm, prompting
+from app.accounts import current_user
 from app.database import get_db, get_session_factory
-from app.demo import create_demo_course
 from app.document_processing import processing_states
 from app.models.course import Course
 from app.models.document import Document
 from app.models.learning import (
     BadCase, Conversation, EvalResult, EvalRun, LLMCall, Message, QuizAttempt, QuizQuestion, StudySet, Task,
 )
+from app.models.user import User
 
 router = APIRouter(tags=["admin"])
-
-
-@router.post("/demo-course", status_code=201)
-def demo_course(
-    background_tasks: BackgroundTasks, db: Session = Depends(get_db),
-    session_factory: sessionmaker[Session] = Depends(get_session_factory),
-) -> dict:
-    """Load the bundled sample course, which is also what evaluations run on."""
-    return {"id": create_demo_course(db, session_factory, background_tasks)}
 
 
 @router.get("/admin/overview")
@@ -87,9 +79,10 @@ def _run(run: EvalRun, done: int) -> dict:
 
 
 @router.get("/admin/dataset")
-def dataset(db: Session = Depends(get_db)) -> dict:
+def dataset(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     data = evaluation.load_dataset()
-    courses = [{"id": c.id, "name": c.name} for c in db.scalars(select(Course).order_by(Course.id))
+    courses = [{"id": c.id, "name": c.name} for c in db.scalars(
+                   select(Course).where(Course.user_id == user.id).order_by(Course.id))
                if not evaluation.missing_documents(db, c.id, data)]
     return {**{k: data[k] for k in ("id", "name", "note")}, "cases": len(data["cases"]),
             "answerable": sum(c["answerable"] for c in data["cases"]), "courses": courses}
@@ -104,11 +97,13 @@ def list_runs(db: Session = Depends(get_db)) -> list[dict]:
 
 @router.post("/admin/evals", status_code=202)
 def start_run(
-    payload: RunRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db),
+    payload: RunRequest, background_tasks: BackgroundTasks,
+    user: User = Depends(current_user), db: Session = Depends(get_db),
     session_factory: sessionmaker[Session] = Depends(get_session_factory),
 ) -> dict:
     data = evaluation.load_dataset()
-    if db.get(Course, payload.course_id) is None:
+    course = db.get(Course, payload.course_id)
+    if course is None or course.user_id != user.id:
         raise HTTPException(status_code=404, detail="Course not found")
     if missing := evaluation.missing_documents(db, payload.course_id, data):
         raise HTTPException(status_code=409, detail=f"这门课缺少评测资料：{'、'.join(missing)}")
