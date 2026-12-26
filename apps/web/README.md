@@ -32,7 +32,7 @@ The Courses workspace uses the real backend API for:
 - listing courses;
 - creating a course;
 - viewing course details, including documents and processing status;
-- uploading PDFs up to 10 MiB;
+- uploading PDF, PPTX, text and subtitle files up to 10 MiB;
 - deleting a course after confirmation.
 
 FastAPI error details are shown in the interface. Upload errors retain their
