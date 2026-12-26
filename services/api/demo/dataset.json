@@ -1,0 +1,553 @@
+{
+ "id": "bi-course-v1",
+ "name": "示例课程：商业智能",
+ "note": "课程资料和题目都是为本项目自编的，标注在第一次运行前完成。它能比较不同方案，但不能代表真实用户的提问。",
+ "cases": [
+  {
+   "id": "Q01",
+   "language": "en",
+   "type": "fact",
+   "question": "Which four properties define a data warehouse?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 1 - BI and Data Warehousing.pdf",
+     "page": 3
+    }
+   ],
+   "key_points": [
+    "Subject-oriented",
+    "Integrated",
+    "Time-variant",
+    "Non-volatile"
+   ]
+  },
+  {
+   "id": "Q02",
+   "language": "en",
+   "type": "reason",
+   "question": "Why shouldn't we just run big reports on the live orders database?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 1 - BI and Data Warehousing.pdf",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "Heavy queries can slow down the operational system for customers"
+   ]
+  },
+  {
+   "id": "Q03",
+   "language": "en",
+   "type": "paraphrase",
+   "question": "If every team builds its own small reporting store, what tends to go wrong?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 1 - BI and Data Warehousing.pdf",
+     "page": 4
+    }
+   ],
+   "key_points": [
+    "The same measure gets defined in different ways",
+    "Reports disagree"
+   ]
+  },
+  {
+   "id": "Q04",
+   "language": "en",
+   "type": "fact",
+   "question": "What decides whether a request for a report is ready to be built?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 1 - BI and Data Warehousing.pdf",
+     "page": 1
+    }
+   ],
+   "key_points": [
+    "Who will use it",
+    "Which decision it supports",
+    "How often the decision is made"
+   ]
+  },
+  {
+   "id": "Q05",
+   "language": "en",
+   "type": "reason",
+   "question": "Why pick the most detailed level of data when designing a fact table?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "Detail can be added up later",
+    "Totals cannot be broken back down"
+   ]
+  },
+  {
+   "id": "Q06",
+   "language": "en",
+   "type": "compare",
+   "question": "Star versus snowflake: which should I normally choose and why?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 3
+    }
+   ],
+   "key_points": [
+    "Prefer the star schema",
+    "Fewer joins or simpler queries",
+    "Storage saved by snowflaking is usually minor"
+   ]
+  },
+  {
+   "id": "Q07",
+   "language": "en",
+   "type": "scenario",
+   "question": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 4
+    }
+   ],
+   "key_points": [
+    "Use Type 2",
+    "Add a new row so past facts keep pointing to the old one"
+   ]
+  },
+  {
+   "id": "Q08",
+   "language": "en",
+   "type": "scenario",
+   "question": "Can I add up the stock levels of each day of the week?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 5
+    }
+   ],
+   "key_points": [
+    "No, stock is semi-additive and cannot be summed across time",
+    "Use an average or closing balance"
+   ]
+  },
+  {
+   "id": "Q09",
+   "language": "en",
+   "type": "fact",
+   "question": "What detects deleted source rows when a timestamp cannot?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 3 - ETL and Data Quality.pdf",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "Change data capture"
+   ]
+  },
+  {
+   "id": "Q10",
+   "language": "en",
+   "type": "compare",
+   "question": "What is the difference between validity and accuracy?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 3 - ETL and Data Quality.pdf",
+     "page": 3
+    }
+   ],
+   "key_points": [
+    "Validity means following format or rules",
+    "Accuracy means matching reality"
+   ]
+  },
+  {
+   "id": "Q11",
+   "language": "en",
+   "type": "scenario",
+   "question": "Revenue looked too high for one day after a job was rerun. What had happened?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 3 - ETL and Data Quality.pdf",
+     "page": 5
+    }
+   ],
+   "key_points": [
+    "The load was run twice after a network failure",
+    "It was not idempotent, so receipt lines were duplicated"
+   ]
+  },
+  {
+   "id": "Q12",
+   "language": "en",
+   "type": "fact",
+   "question": "How late can I hand in the assignment before it is refused, and what do I lose?",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Assignment 2 Specification.pdf",
+     "page": 4
+    }
+   ],
+   "key_points": [
+    "10% of available marks per day",
+    "Not accepted after five days"
+   ]
+  },
+  {
+   "id": "Q13",
+   "language": "zh",
+   "type": "fact",
+   "question": "数据湖为什么会变成“数据沼泽”？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 1 - BI and Data Warehousing.pdf",
+     "page": 4
+    }
+   ],
+   "key_points": [
+    "缺少良好的编目",
+    "数据找不到或不被信任"
+   ],
+   "reference_query": "Why does a data lake turn into a data swamp?"
+  },
+  {
+   "id": "Q14",
+   "language": "zh",
+   "type": "compare",
+   "question": "OLTP 和 OLAP 有什么区别？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 1 - BI and Data Warehousing.pdf",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "OLTP 处理大量短事务，以当前数据为主",
+    "OLAP 处理扫描大量行的分析查询，并保留历史"
+   ],
+   "reference_query": "What is the difference between OLTP and OLAP?"
+  },
+  {
+   "id": "Q15",
+   "language": "zh",
+   "type": "fact",
+   "question": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 1 - BI and Data Warehousing.pdf",
+     "page": 3
+    }
+   ],
+   "key_points": [
+    "不是，每次加载都会加入新数据",
+    "已有记录不会被日常交易修改"
+   ],
+   "reference_query": "Does non-volatile mean the data in a data warehouse never changes?"
+  },
+  {
+   "id": "Q16",
+   "language": "zh",
+   "type": "fact",
+   "question": "设计维度模型的四个步骤是什么？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "选择业务过程",
+    "声明粒度",
+    "确定维度",
+    "确定事实"
+   ],
+   "reference_query": "What are the four steps of designing a dimensional model?"
+  },
+  {
+   "id": "Q17",
+   "language": "zh",
+   "type": "reason",
+   "question": "为什么要用代理键，而不直接用门店编号？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 5
+    }
+   ],
+   "key_points": [
+    "Type 2 变化时，同一个自然键会出现在多行"
+   ],
+   "reference_query": "Why use a surrogate key instead of the store number?"
+  },
+  {
+   "id": "Q18",
+   "language": "zh",
+   "type": "compare",
+   "question": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 4
+    }
+   ],
+   "key_points": [
+    "类型一覆盖旧值，历史丢失",
+    "类型二新增一行，历史保持正确"
+   ],
+   "reference_query": "How do slowly changing dimension Type 1 and Type 2 differ in what happens to history?"
+  },
+  {
+   "id": "Q19",
+   "language": "zh",
+   "type": "scenario",
+   "question": "利润率可以直接按门店相加吗？应该怎么存？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 2 - Dimensional Modelling.pdf",
+     "page": 5
+    }
+   ],
+   "key_points": [
+    "不能相加",
+    "分开存分子和分母，汇总后再计算"
+   ],
+   "reference_query": "Can profit margin be summed across stores, and how should it be stored?"
+  },
+  {
+   "id": "Q20",
+   "language": "zh",
+   "type": "compare",
+   "question": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 3 - ETL and Data Quality.pdf",
+     "page": 1
+    }
+   ],
+   "key_points": [
+    "ELT 先加载原始数据再转换",
+    "敏感字段需要在入仓前去除或脱敏时用 ETL"
+   ],
+   "reference_query": "What is the difference between ETL and ELT, and when is ETL still useful?"
+  },
+  {
+   "id": "Q21",
+   "language": "zh",
+   "type": "reason",
+   "question": "为什么数据加载要做到重复执行结果一样？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 3 - ETL and Data Quality.pdf",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "否则失败重试会产生重复数据"
+   ],
+   "reference_query": "Why should a data load be idempotent?"
+  },
+  {
+   "id": "Q22",
+   "language": "zh",
+   "type": "scenario",
+   "question": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 3 - ETL and Data Quality.pdf",
+     "page": 4
+    }
+   ],
+   "key_points": [
+    "指向一个特殊的 Unknown 行",
+    "这样关联时记录不会丢失"
+   ],
+   "reference_query": "How should fact rows with a missing dimension be handled?"
+  },
+  {
+   "id": "Q23",
+   "language": "zh",
+   "type": "compare",
+   "question": "领先指标和滞后指标有什么区别？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 4 - KPIs and Dashboards.pptx",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "滞后指标反映已发生的结果",
+    "领先指标提供早期信号"
+   ],
+   "reference_query": "What is the difference between leading and lagging indicators?"
+  },
+  {
+   "id": "Q24",
+   "language": "zh",
+   "type": "fact",
+   "question": "什么是虚荣指标？举个例子。",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 4 - KPIs and Dashboards.pptx",
+     "page": 3
+    }
+   ],
+   "key_points": [
+    "看起来好看但不支持决策",
+    "例如累计注册用户数"
+   ],
+   "reference_query": "What is a vanity metric? Give an example."
+  },
+  {
+   "id": "Q25",
+   "language": "zh",
+   "type": "scenario",
+   "question": "门店用平均服务时长考核店长，后来出了什么问题？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 4 - KPIs and Dashboards.pptx",
+     "page": 5
+    }
+   ],
+   "key_points": [
+    "员工在饮品做好前就提前结单",
+    "报表变好但顾客等得更久"
+   ],
+   "reference_query": "Store managers were rewarded for low average service time. What went wrong?"
+  },
+  {
+   "id": "Q26",
+   "language": "zh",
+   "type": "fact",
+   "question": "看板设计为什么不能只靠颜色传达信息？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Lecture 4 - KPIs and Dashboards.pptx",
+     "page": 4
+    }
+   ],
+   "key_points": [
+    "约十二分之一的男性有色觉缺陷"
+   ],
+   "reference_query": "Why should a dashboard not rely on colour as the only signal?"
+  },
+  {
+   "id": "Q27",
+   "language": "zh",
+   "type": "fact",
+   "question": "作业二的字数上限和参考文献有什么要求？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Assignment 2 Specification.pdf",
+     "page": 2
+    }
+   ],
+   "key_points": [
+    "不超过 2000 词，不含参考文献和附录",
+    "APA 7，至少五篇来源，其中三篇为学术来源"
+   ],
+   "reference_query": "What are the word limit and referencing requirements for Assignment 2?"
+  },
+  {
+   "id": "Q28",
+   "language": "zh",
+   "type": "fact",
+   "question": "期末考试可以带笔记吗？",
+   "answerable": true,
+   "expected": [
+    {
+     "document": "Exam Information.txt",
+     "page": 1
+    }
+   ],
+   "key_points": [
+    "可以带一张双面 A4 手写笔记"
+   ],
+   "reference_query": "Can I bring notes to the final exam?"
+  },
+  {
+   "id": "Q29",
+   "language": "en",
+   "type": "missing",
+   "question": "Which BI software does this course require us to install?",
+   "answerable": false,
+   "expected": [],
+   "key_points": []
+  },
+  {
+   "id": "Q30",
+   "language": "en",
+   "type": "missing",
+   "question": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+   "answerable": false,
+   "expected": [],
+   "key_points": []
+  },
+  {
+   "id": "Q31",
+   "language": "en",
+   "type": "missing",
+   "question": "What is a Type 6 slowly changing dimension?",
+   "answerable": false,
+   "expected": [],
+   "key_points": []
+  },
+  {
+   "id": "Q32",
+   "language": "zh",
+   "type": "missing",
+   "question": "期末考试是哪一天、在哪个教室？",
+   "answerable": false,
+   "expected": [],
+   "key_points": []
+  },
+  {
+   "id": "Q33",
+   "language": "zh",
+   "type": "missing",
+   "question": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+   "answerable": false,
+   "expected": [],
+   "key_points": []
+  },
+  {
+   "id": "Q34",
+   "language": "zh",
+   "type": "missing",
+   "question": "作业二能不能申请延期，要找谁申请？",
+   "answerable": false,
+   "expected": [],
+   "key_points": []
+  }
+ ]
+}

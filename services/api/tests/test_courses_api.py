@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app import storage
 import app.models  # noqa: F401  # register all models on Base.metadata
-from app.database import Base, get_db
+from app.database import Base, get_db, get_session_factory
 from app.main import app
 from app.models.content import Content
 from app.models.document import Document
@@ -53,6 +53,8 @@ def client(db_session_factory, storage_dir):
             yield session
 
     app.dependency_overrides[get_db] = override_get_db
+    # Background processing opens its own sessions from this factory.
+    app.dependency_overrides[get_session_factory] = lambda: db_session_factory
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -177,7 +179,7 @@ def test_course_detail_missing_returns_404(client):
     assert response.status_code == 404
 
 
-def test_delete_course_returns_204_and_preserves_content(client, db_session_factory):
+def test_delete_course_returns_204_and_removes_unused_content(client, db_session_factory):
     created = _create_course(client, "Operating Systems")
     course_id = created.json()["id"]
 
@@ -212,8 +214,8 @@ def test_delete_course_returns_204_and_preserves_content(client, db_session_fact
     with db_session_factory() as session:
         # Documents are removed with the course via the existing cascade.
         assert session.get(Document, document_id) is None
-        # Shared Content is intentionally preserved.
-        assert session.get(Content, content_id) is not None
+        # Nothing else uses this Content, so the student's text is really gone.
+        assert session.get(Content, content_id) is None
 
 
 def test_delete_missing_course_returns_404(client):
