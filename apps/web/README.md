@@ -39,6 +39,19 @@ FastAPI error details are shown in the interface. Upload errors retain their
 HTTP status so invalid PDFs (`400`), missing courses (`404`), duplicate files
 (`409`), and files over the size limit (`413`) are clear to the user.
 
+## Scenes, music and focus
+
+`app/immersive` holds the moving backgrounds (`shaders.ts`, `stage.ts`), the music
+(`sound.ts`, `tags.ts`, `netease.ts`) and one shared state (`store.ts`). `immersive.tsx`
+wraps every page from the root layout, so the scene, the song and the timer carry on
+between pages. To add a scene, write its GLSL in `shaders.ts`, describe it in
+`scenes.ts`, and add its colours to `globals.css` and a picture to `public/scenes`.
+
+`public/fonts` only contains the characters of the five headlines and the clock. A new
+headline falls back to a system font until its characters are added.
+
+NetEase Cloud Music plays through [`tools/music-bridge`](../../tools/music-bridge/README.md).
+
 ## Verification
 
 Course detail pages include a collapsed **Retrieval debug** panel. It calls
@@ -67,6 +80,6 @@ npm run test:e2e
 The pretest builds with Webpack. Playwright then starts the web app and an
 isolated in-memory API fixture, runs a separate headless Chromium, and stops the
 test services. No real embedding requests or production database writes occur.
-The 15 cases cover retrieval results, errors, retries, cancellation and responsive
-layouts. See the [UI QA report](../../docs/RETRIEVAL_UI_QA.md) for screenshots and
+The 21 cases cover retrieval results, errors, retries, cancellation, responsive
+layouts, and the scenes, music and focus timer. See the [UI QA report](../../docs/RETRIEVAL_UI_QA.md) for screenshots and
 the distinction between UI testing and real retrieval quality.

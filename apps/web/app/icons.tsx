@@ -49,3 +49,19 @@ export function RefreshIcon(props: IconProps) {
 export function CloseIcon(props: IconProps) {
   return <svg {...baseProps} {...props}><path d="m18 6-12 12M6 6l12 12" /></svg>;
 }
+
+export function PlayIcon(props: IconProps) {
+  return <svg {...baseProps} fill="currentColor" {...props}><path d="m8 5 11 7-11 7Z" /></svg>;
+}
+
+export function PauseIcon(props: IconProps) {
+  return <svg {...baseProps} strokeWidth={3} {...props}><path d="M8 5v14M16 5v14" /></svg>;
+}
+
+export function PreviousIcon(props: IconProps) {
+  return <svg {...baseProps} fill="currentColor" {...props}><path d="M6 5v14M19 5 9 12l10 7Z" /></svg>;
+}
+
+export function NextIcon(props: IconProps) {
+  return <svg {...baseProps} fill="currentColor" {...props}><path d="M18 5v14M5 5l10 7-10 7Z" /></svg>;
+}

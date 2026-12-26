@@ -1,9 +1,3 @@
 export default function Loading() {
-  return (
-    <main className="route-loading" aria-label="正在加载">
-      <div className="route-loading-mark" />
-      <div className="skeleton-line title" />
-      <div className="skeleton-line medium" />
-    </main>
-  );
+  return <main className="route-loading"><p className="loading-note" role="status"><span className="spinner" /> 正在加载…</p></main>;
 }

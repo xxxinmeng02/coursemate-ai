@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { pageLabel, send, useAction, useGet, type ChatMessage, type Course } from "../api";
+import { pageLabel, send, useAction, useGet, type ChatMessage, type Citation, type Course } from "../api";
 import { TrashIcon } from "../icons";
 import { Empty, ErrorNote, Loading, ModelNotice, RichText } from "../ui";
 
@@ -12,8 +12,14 @@ const NOTICES: Record<string, string> = {
   retrieval_only: "当前只能查找原文，还不能生成回答。",
 };
 
-function Answer({ message, busy, onAsk }: { message: ChatMessage; busy: boolean; onAsk: (question: string) => void }) {
-  const [open, setOpen] = useState<number | null>(null);
+/** The words behind one citation: the checked quote first, then the passage it comes from. */
+function Passage({ citation }: { citation: Citation }) {
+  return <div className="citation-body">{citation.quote && <blockquote>{citation.quote}</blockquote>}<pre>{citation.text}</pre></div>;
+}
+
+function Answer({ message, busy, open, onOpen, onAsk }: {
+  message: ChatMessage; busy: boolean; open: number | null; onOpen: (id: number | null) => void; onAsk: (question: string) => void;
+}) {
   const [feedback, setFeedback] = useState(message.feedback);
   const [choosing, setChoosing] = useState(false);
   const action = useAction();
@@ -30,17 +36,17 @@ function Answer({ message, busy, onAsk }: { message: ChatMessage; busy: boolean;
   return (
     <article className="bubble answer">
       {message.status && NOTICES[message.status] && <p className="notice">{NOTICES[message.status]}</p>}
-      <RichText text={message.content} onCite={setOpen} />
+      <RichText text={message.content} onCite={onOpen} />
       {message.citations.length > 0 && (
         <div className="citations">
           <h4>来源{message.status === "answered" && `（${verified} / ${message.citations.length} 条引文与原文一致）`}</h4>
           {message.citations.map((item) => (
             <div className="citation" key={item.id}>
-              <button type="button" aria-expanded={open === item.id} onClick={() => setOpen(open === item.id ? null : item.id)}>
+              <button type="button" aria-expanded={open === item.id} onClick={() => onOpen(open === item.id ? null : item.id)}>
                 <span className="cite">{item.id}</span> {item.document_name} · {pageLabel(item.document_name, item.page)}
                 {message.status !== "retrieval_only" && <span className={`tag ${item.verified ? "tag-good" : "tag-warn"}`}>{item.verified ? "引文已核对" : "引文未核实"}</span>}
               </button>
-              {open === item.id && <div className="citation-body">{item.quote && <blockquote>{item.quote}</blockquote>}<pre>{item.text}</pre></div>}
+              {open === item.id && <Passage citation={item} />}
             </div>
           ))}
         </div>
@@ -68,6 +74,7 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
   const [loading, setLoading] = useState(initial !== null);
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState("");
+  const [opened, setOpened] = useState<{ message: number; citation: number | null } | null>(null);
   const [language, setLanguage] = useState("zh");
   const [detail, setDetail] = useState("standard");
   const action = useAction();
@@ -86,10 +93,15 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
 
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [messages, pending]);
 
+  // Until the student opens a source, the side panel shows the first one of the latest answer.
+  const shown = opened ? messages.find((item) => item.id === opened.message) : messages.findLast((item) => item.citations.length > 0);
+  const source = shown?.citations.find((item) => item.id === opened?.citation) ?? shown?.citations[0];
+
   function ask(text: string) {
     const trimmed = text.trim();
     if (!trimmed || action.busy) return;
     setPending(trimmed);
+    setOpened(null);
     setQuestion("");
     void action.run("ask", async () => {
       try {
@@ -112,11 +124,18 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
     if (action.busy) return;
     setActive(id);
     setMessages([]);
+    setOpened(null);
     if (id !== null) void action.run("open", async () => setMessages((await send<Saved>("GET", `/conversations/${id}`)).messages));
   }
 
   return (
     <div className="ask-layout">
+      {source && (
+        <aside className="panel source-panel" aria-label="原文">
+          <h2>原文</h2><p className="muted">{source.document_name} · {pageLabel(source.document_name, source.page)}</p>
+          <Passage citation={source} />
+        </aside>
+      )}
       <aside className="panel history" aria-label="历史对话">
         <button className="button secondary" type="button" onClick={() => open(null)}>新对话</button>
         {history.data?.map((item) => (
@@ -139,7 +158,8 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
           )}
           {messages.map((message) => message.role === "user"
             ? <p className="bubble question" key={message.id}>{message.content}</p>
-            : <Answer key={message.id} message={message} busy={Boolean(action.busy)} onAsk={ask} />)}
+            : <Answer key={message.id} message={message} busy={Boolean(action.busy)} open={opened?.message === message.id ? opened.citation : null}
+                onOpen={(citation) => setOpened({ message: message.id, citation })} onAsk={ask} />)}
           {pending && <><p className="bubble question">{pending}</p><Loading label="正在查找资料并核对引文…" /></>}
           <div ref={end} />
         </div>
