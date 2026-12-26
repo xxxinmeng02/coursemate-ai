@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Fragment, ReactNode, useEffect, useRef } from "react";
-import { pageLabel, useGet, type Citation, type CourseDocument, type Status } from "./api";
+import { pageLabel, useModel, type Citation, type CourseDocument } from "./api";
 import { BookIcon, CloseIcon } from "./icons";
 
-export function Shell({ active, children }: { active: "home" | "admin"; children: ReactNode }) {
-  const { data } = useGet<Status>("/status");
+export function Shell({ active, children }: { active: "home" | "models" | "admin"; children: ReactNode }) {
+  const { model, loading } = useModel();
   return (
     <div className="app-page">
       <header className="topbar">
@@ -15,9 +15,10 @@ export function Shell({ active, children }: { active: "home" | "admin"; children
         </Link>
         <nav className="topnav" aria-label="主导航">
           <Link className={`topnav-link ${active === "home" ? "active" : ""}`} href="/">学习工作台</Link>
+          <Link className={`topnav-link ${active === "models" ? "active" : ""}`} href="/models">连接大模型</Link>
           <Link className={`topnav-link ${active === "admin" ? "active" : ""}`} href="/admin">评测后台</Link>
         </nav>
-        {data && <span className="environment-pill">{data.llm ? <><span className="live-dot" />{data.llm}</> : "未配置大模型"}</span>}
+        {!loading && <Link className="environment-pill" href="/models">{model ? <><span className="live-dot" />{model}</> : "未连接大模型"}</Link>}
       </header>
       {children}
     </div>
@@ -26,6 +27,13 @@ export function Shell({ active, children }: { active: "home" | "admin"; children
 
 export function ErrorNote({ children }: { children?: ReactNode }) {
   return children ? <p className="upload-message upload-error" role="alert">{children}</p> : null;
+}
+
+/** Shown where a feature needs a model and nobody has connected one. */
+export function ModelNotice({ children }: { children: ReactNode }) {
+  const { model, loading } = useModel();
+  if (model || loading) return null;
+  return <p className="notice model-notice"><span>{children}</span><Link className="text-button" href="/models">去连接大模型</Link></p>;
 }
 
 export function Loading({ label = "正在加载…" }: { label?: string }) {

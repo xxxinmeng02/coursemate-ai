@@ -12,6 +12,7 @@
 | 复习资料 | 笔记、知识卡片、中英术语表，可导出 Markdown |
 | 练习诊断 | 选择、判断、简答；答案在原文里找不到依据的题直接丢弃；按知识点统计正确率 |
 | 学习计划 | 按截止日期、薄弱点和每天可用时间排期，说明理由，列出排不下的内容 |
+| 连接大模型 | 使用者选择服务、查看开通和充值教程、填写并测试自己的密钥 |
 | 评测后台 | 对比检索方式和提示词版本，看失败原因、耗时和成本，管理问题案例 |
 
 产品思路见 [产品需求文档](docs/PRD.md)，效果数据见 [评测报告](docs/EVALUATION.md)。
@@ -24,21 +25,24 @@
 docker compose up --build
 ```
 
-打开 <http://localhost:3000>，点“打开示例课程”。不做任何配置也能运行，但只能按英文关键词查找原文。
+打开 <http://localhost:3000>，点“打开示例课程”。首次建立索引时会下载约 240 MB 的本地检索模型，之后检索原文免费，也不需要密钥。
 
-要使用 AI 回答，把 `services/api/.env.example` 复制为 `services/api/.env`，填写下面三项后重新执行上面的命令：
+要使用 AI 回答、作业拆解和出题，打开“连接大模型”页面，选择千问、DeepSeek、豆包、ChatGPT、Claude 或 Gemini，按教程开通账户并填写自己的密钥。费用由服务商向密钥的主人收取。
 
-```env
-LLM_BASE_URL=   # 任何兼容 OpenAI 接口的服务地址
-LLM_API_KEY=
-LLM_MODEL=
-```
+密钥保存在使用者的浏览器里，使用 AI 功能时经后端转给所选的服务，后端不保存。
 
-默认的向量模型是阿里云百炼的 `text-embedding-v4`，与上面共用地址和密钥。换用其他服务时，在 `.env` 里改 `EMBEDDING_` 开头的几项。也可以用免费的本地模型：设置 `EMBEDDING_PROVIDER=local`，把 `EMBEDDING_MODEL` 留空，再执行 `LOCAL_EMBEDDINGS=1 docker compose up --build`（PowerShell 先执行 `$env:LOCAL_EMBEDDINGS=1`）。
+<details>
+<summary>服务器统一提供大模型，或使用其他服务</summary>
 
-配置向量模型后，在资料页对“未建索引”的文件点“重试”。
+把 `services/api/.env.example` 复制为 `services/api/.env`，填写 `LLM_BASE_URL`、`LLM_API_KEY` 和 `LLM_MODEL`，再重新执行上面的命令。任何兼容 OpenAI 接口的服务都可以。
 
-> 目前没有登录功能，只适合在自己的电脑上使用，不要直接放到公网。上传的内容会发送给你配置的模型服务。
+注意：填写后，没有连接自己密钥的访问者都会使用这个密钥，费用由你承担。
+
+也可以把 `EMBEDDING_PROVIDER` 改成云端向量模型。更换后，要在资料页对“未建索引”的文件点“重试”。
+
+</details>
+
+> 目前没有登录功能，只适合在自己的电脑上使用，不要直接放到公网。使用 AI 功能时，问题和用到的资料内容会发送给所选的模型服务。如果以后要公开部署，必须先加上登录和 HTTPS。
 
 ## 技术结构
 

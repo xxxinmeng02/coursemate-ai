@@ -1,4 +1,5 @@
 """Product-owner console: usage, evaluation runs, bad cases and prompt versions."""
+from contextvars import copy_context
 from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -118,7 +119,7 @@ def start_run(
     if states != {"indexed"} and payload.config.strategy != "keyword":
         raise HTTPException(status_code=409, detail="有资料还没有建立向量索引，请先配置向量模型并重试处理")
     if payload.config.generate and llm.get_llm_config() is None:
-        raise llm.LLMNotConfiguredError("还没有配置大模型，只能运行“仅检索”评测")
+        raise llm.LLMNotConfiguredError("还没有连接大模型，只能运行“仅检索”评测")
     try:
         prompting.load("answer", payload.config.prompt_version)
     except LookupError:
@@ -132,7 +133,8 @@ def start_run(
                   config=evaluation.describe_config(config))
     db.add(run)
     db.commit()
-    background_tasks.add_task(evaluation.execute_run, session_factory, run.id)
+    # The copied context carries the caller's key, which is not saved with the run.
+    background_tasks.add_task(copy_context().run, evaluation.execute_run, session_factory, run.id)
     return _run(run, 0)
 
 

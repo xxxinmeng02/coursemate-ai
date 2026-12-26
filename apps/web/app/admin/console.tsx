@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { pageLabel, percent, send, useAction, useGet, type Status } from "../api";
-import { Empty, ErrorNote, Loading, RichText, Shell } from "../ui";
+import { pageLabel, percent, send, useAction, useGet, useModel } from "../api";
+import { Empty, ErrorNote, Loading, ModelNotice, RichText, Shell } from "../ui";
 
 const TABS = { evals: "效果评测", cases: "问题案例", usage: "使用情况", prompts: "提示词版本" };
 const FAILURES: Record<string, string> = {
@@ -12,7 +12,7 @@ const FAILURES: Record<string, string> = {
 };
 const FEATURES: Record<string, string> = {
   answer: "回答问题", rewrite: "改写问题", assignment: "拆解作业", study: "复习资料", quiz: "出题", grade: "批改简答",
-  eval_answer: "评测：回答", eval_judge: "评测：打分",
+  eval_answer: "评测：回答", eval_judge: "评测：打分", connection_test: "测试连接",
 };
 type Metrics = Record<string, unknown> & {
   hit_at_1?: number; hit_at_5?: number; mrr?: number; errors?: number; cases?: number;
@@ -29,7 +29,7 @@ type Result = {
 };
 
 const seconds = (value?: number | null) => value === null || value === undefined ? "—" : `${(value / 1000).toFixed(1)} 秒`;
-const money = (value?: number | null) => value === null || value === undefined ? "未知" : value.toFixed(5);
+const money = (value?: number | null) => value === null || value === undefined ? "未知" : `${value.toFixed(4)} 元`;
 
 function RunDetail({ run, onClose }: { run: Run; onClose: () => void }) {
   const { data, error, reload } = useGet<{ results: Result[] }>(`/admin/evals/${run.id}`);
@@ -70,7 +70,7 @@ function RunDetail({ run, onClose }: { run: Run; onClose: () => void }) {
 function Evals() {
   const dataset = useGet<{ name: string; note: string; cases: number; answerable: number; courses: { id: number; name: string }[] }>("/admin/dataset");
   const runs = useGet<Run[]>("/admin/evals");
-  const status = useGet<Status>("/status");
+  const { model } = useModel();
   const prompts = useGet<{ feature: string; version: string; active: boolean }[]>("/admin/prompts");
   const [strategy, setStrategy] = useState("hybrid");
   const [prompt, setPrompt] = useState("v2");
@@ -87,7 +87,7 @@ function Evals() {
   }, [running, reload]);
 
   const course = dataset.data?.courses[0];
-  const chosenMode = mode || (status.data?.llm ? "full" : "retrieval");
+  const chosenMode = mode || (model ? "full" : "retrieval");
   const full = chosenMode === "full";
   const selected = runs.data?.find((run) => run.id === open);
   return (
@@ -98,14 +98,15 @@ function Evals() {
         {dataset.data && !course && <div className="row"><p>评测需要先加载示例课程。</p><button className="button secondary" type="button" disabled={Boolean(action.busy)} onClick={() => void action.run("demo", async () => { await send("POST", "/demo-course"); dataset.reload(); })}>加载示例课程</button></div>}
         {course && (
           <div className="form-row">
-            <label className="field narrow" htmlFor="eval-mode">评测内容<select id="eval-mode" value={chosenMode} onChange={(event) => setMode(event.target.value)}><option value="full" disabled={!status.data?.llm}>检索和回答</option><option value="retrieval">只测检索</option><option value="reference">只测检索（人工英译）</option></select></label>
+            <label className="field narrow" htmlFor="eval-mode">评测内容<select id="eval-mode" value={chosenMode} onChange={(event) => setMode(event.target.value)}><option value="full" disabled={!model}>检索和回答</option><option value="retrieval">只测检索</option><option value="reference">只测检索（人工英译）</option></select></label>
             <label className="field narrow" htmlFor="eval-strategy">检索方式<select id="eval-strategy" value={strategy} onChange={(event) => setStrategy(event.target.value)}><option value="hybrid">混合</option><option value="vector">仅语义</option><option value="keyword">仅关键词</option></select></label>
             {full && <><label className="field narrow" htmlFor="eval-prompt">回答提示词<select id="eval-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)}>{prompts.data?.filter((item) => item.feature === "answer").map((item) => <option key={item.version} value={item.version}>{item.version}{item.active && "（使用中）"}</option>)}</select></label>
               <label className="inline-field"><input type="checkbox" checked={rewrite} onChange={(event) => setRewrite(event.target.checked)} /> 先改写成英文再检索</label></>}
             <button className="button primary" type="button" disabled={running || Boolean(action.busy)} onClick={() => void action.run("start", async () => { await send("POST", "/admin/evals", { course_id: course.id, config: { strategy, prompt_version: prompt, rewrite, generate: full, reference_query: chosenMode === "reference" } }); reload(); })}>{running ? "评测进行中…" : "开始评测"}</button>
           </div>
         )}
-        {status.data && !status.data.llm && <p className="notice">还没有配置大模型，现在只能测检索。回答质量、幻觉和成本要配置后才能测。</p>}
+        <ModelNotice>还没有连接大模型，现在只能免费测检索。要测回答质量、幻觉和成本，需要连接你自己的大模型。</ModelNotice>
+        {full && <p className="muted">这次评测会用 {model} 最多调用 {(dataset.data?.cases ?? 0) * 3} 次，费用由你的模型账户承担。</p>}
         <ErrorNote>{action.error || dataset.error || runs.error}</ErrorNote>
       </section>
       <section className="panel">
@@ -176,7 +177,7 @@ function Usage() {
         <ul className="funnel">{data.funnel.map((item) => <li key={item.step}><span>{item.step}</span><progress value={item.courses} max={most} aria-label={item.step} /><span>{item.courses}</span></li>)}</ul></section>
       <section className="panel"><h2>模型调用和成本</h2>
         {data.calls.length === 0 ? <Empty title="还没有调用过大模型" /> : <div className="table-wrap"><table className="data-table numbers"><thead><tr><th>功能</th><th>次数</th><th>失败</th><th>输入 token</th><th>输出 token</th><th>平均耗时</th><th>总成本</th></tr></thead><tbody>{data.calls.map((item) => <tr key={item.feature}><td>{FEATURES[item.feature] ?? item.feature}</td><td>{item.calls}</td><td>{item.failed}</td><td>{item.input_tokens.toLocaleString()}</td><td>{item.output_tokens.toLocaleString()}</td><td>{seconds(item.avg_latency_ms)}</td><td>{money(item.cost)}</td></tr>)}</tbody></table></div>}
-        <p className="muted">成本按 .env 里填写的单价计算，不含向量模型。</p></section>
+        <p className="muted">成本按官网原价估算，单位为元，美元按 1 比 7 折算。实际费用以服务商账单为准。</p></section>
     </>
   );
 }
