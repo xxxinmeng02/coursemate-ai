@@ -23,9 +23,9 @@ export async function GET(request: NextRequest) {
     if (!PICTURE_HOST.test(picture.host)) return nothing(502);
     const cover = await fetch(`https://${picture.host}${picture.pathname}?param=800y800`, { headers: HEADERS, redirect: "error", signal: AbortSignal.timeout(10_000) });
     const kind = cover.headers.get("content-type") ?? "";
-    if (!cover.ok || !/^image\/(jpeg|png|webp)/.test(kind)) return nothing(502);
+    if (!cover.ok || !/^image\/(jpe?g|png|webp)/.test(kind)) return nothing(502); // NetEase says image/jpg.
     return new Response(cover.body, {
-      headers: { "Content-Type": kind, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff", "X-Title": encodeURIComponent(read("title") ?? "") },
+      headers: { "Content-Type": kind.replace("image/jpg", "image/jpeg"), "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff", "X-Title": encodeURIComponent(read("title") ?? "") },
     });
   } catch {
     return nothing(502);
