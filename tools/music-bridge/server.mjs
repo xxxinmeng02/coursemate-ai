@@ -141,14 +141,15 @@ function routes(run, fetchCover, pause) {
   return {
     "GET /status": async () => {
       const reply = await run(["login", "--check"]);
-      return { loggedIn: reply?.success === true, message: String(reply?.message ?? "") };
+      return { loggedIn: reply?.success === true }; // Nothing about whose account it is.
     },
+    // Most results cannot be played, and 100 take no longer than 20.
     "GET /search": async (query) => {
       const keyword = (query.get("keyword") ?? "").trim().slice(0, 100);
       if (!keyword) throw new BridgeError(400, "请输入歌名或歌手。");
-      return { songs: findSongs(check(await run(["search", "song", `--keyword=${keyword}`, "--limit", "20"]))) };
+      return { songs: findSongs(check(await run(["search", "song", `--keyword=${keyword}`, "--limit", "100"]))) };
     },
-    "GET /daily": async () => ({ songs: findSongs(check(await run(["recommend", "daily", "--limit", "20"]))) }),
+    "GET /daily": async () => ({ songs: findSongs(check(await run(["recommend", "daily", "--limit", "40"]))) }),
     "GET /state": readState,
     "POST /play": async (_query, request) => {
       const { id, originalId } = await readJson(request);
