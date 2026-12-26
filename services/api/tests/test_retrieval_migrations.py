@@ -53,8 +53,8 @@ def test_upgrade_existing_head_preserves_chunks_and_round_trips():
             assert conn.scalar(text("SELECT format_type(atttypid, atttypmod) FROM pg_attribute "
                                     "WHERE attrelid = 'chunks'::regclass AND attname = 'embedding'")) == "vector(1536)"
             assert conn.scalar(text("SELECT count(*) FROM pg_extension WHERE extname = 'vector'")) == 1
-        assert "c81d4a6b209f (head)" in alembic("heads")
-        assert "c81d4a6b209f" in alembic("current")
+        assert "e5b7c2d90a14 (head)" in alembic("heads")
+        assert "e5b7c2d90a14" in alembic("current")
         assert "No new upgrade operations detected" in alembic("check")
         alembic("downgrade", "9a2f1c0e4b7d")
         with scoped.connect() as conn:

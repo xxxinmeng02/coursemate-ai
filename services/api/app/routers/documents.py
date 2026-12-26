@@ -1,5 +1,5 @@
 from fastapi import (
-    APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status,
+    APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Response, UploadFile, status,
 )
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
@@ -9,7 +9,8 @@ from app.database import get_db, get_session_factory
 from app.models.content import Content
 from app.models.course import Course
 from app.models.document import Document
-from app.schemas.course import DocumentSummary
+from app.parsing import content_pages
+from app.schemas.course import DocumentKind, DocumentSummary, DocumentUpdate
 
 router = APIRouter(
     prefix="/courses/{course_id}/documents",
@@ -22,10 +23,11 @@ async def upload_document(
     course_id: int,
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
+    kind: DocumentKind = Form("lecture"),
     db: Session = Depends(get_db),
     session_factory: sessionmaker[Session] = Depends(get_session_factory),
 ) -> DocumentSummary:
-    """Upload one PDF, attach its deduplicated content, and queue processing.
+    """Upload one file, attach its deduplicated content, and queue processing.
 
     New content is parsed and embedded after the response is sent. Reused
     content that is already searchable or failed is not processed again.
@@ -78,6 +80,7 @@ async def upload_document(
                 course_id=course_id,
                 content_id=content.id,
                 name=file.filename or "document.pdf",
+                kind=kind,
             )
             db.add(document)
         else:
@@ -86,14 +89,16 @@ async def upload_document(
             )
             content = Content(
                 content_hash=staged_upload.content_hash,
-                storage_key=storage.storage_key_for_hash(staged_upload.content_hash),
-                file_type="application/pdf",
+                storage_key=storage.storage_key_for_hash(
+                    staged_upload.content_hash, staged_upload.extension),
+                file_type=staged_upload.file_type,
                 status="uploaded",
             )
             document = Document(
                 course_id=course_id,
                 content=content,
                 name=file.filename or "document.pdf",
+                kind=kind,
             )
             db.add(document)
 
@@ -163,6 +168,46 @@ def retry_document_processing(
     return _summary(document, content, "processing")
 
 
+def _course_document(db: Session, course_id: int, document_id: int) -> Document:
+    document = db.get(Document, document_id)
+    if document is None or document.course_id != course_id:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return document
+
+
+@router.patch("/{document_id}", response_model=DocumentSummary)
+def update_document(
+    course_id: int, document_id: int, payload: DocumentUpdate, db: Session = Depends(get_db),
+) -> DocumentSummary:
+    document = _course_document(db, course_id, document_id)
+    document.kind = payload.kind
+    db.commit()
+    state = document_processing.processing_states(db, [document.content])[document.content_id]
+    return _summary(document, document.content, state)
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_document(course_id: int, document_id: int, db: Session = Depends(get_db)) -> Response:
+    """Remove a document, and its text and file when no other course uses them."""
+    document = _course_document(db, course_id, document_id)
+    content_id = document.content_id
+    db.delete(document)
+    db.commit()
+    document_processing.remove_unused_contents(db, [content_id])
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/{document_id}/pages")
+def preview_document(course_id: int, document_id: int, db: Session = Depends(get_db)) -> dict:
+    """Return the text the system extracted, so students can check it themselves."""
+    document = _course_document(db, course_id, document_id)
+    try:
+        pages = content_pages(document.content)
+    except Exception:
+        raise HTTPException(status_code=409, detail="无法读取这份资料的文字") from None
+    return {"id": document.id, "name": document.name, "pages": pages}
+
+
 def _summary(
     document: Document,
     content: Content,
@@ -173,5 +218,6 @@ def _summary(
         name=document.name,
         created_at=document.created_at,
         status=content.status,
+        kind=document.kind,
         processing_state=state,
     )

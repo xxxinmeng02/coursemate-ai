@@ -9,13 +9,15 @@ import logging
 import threading
 from typing import Literal
 
-from sqlalchemy import false, func, select
+from sqlalchemy import delete, exists, false, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app import embeddings
+from app import embeddings, storage
 from app.embedding_backfill import EmbeddingGenerationError, embed_content
 from app.models.chunk import Chunk
 from app.models.content import Content
+from app.models.document import Document
 from app.parsing import ContentProcessingError, process_content
 
 ProcessingState = Literal["processing", "indexed", "not_indexed", "failed"]
@@ -96,3 +98,29 @@ def processing_states(db: Session, contents: list[Content]) -> dict[int, Process
         else:
             states[content.id] = "not_indexed"
     return states
+
+
+def remove_unused_contents(db: Session, content_ids: list[int]) -> None:
+    """Delete parsed text, vectors and files that no course refers to any more.
+
+    Content still being processed is left alone; the row lock held by the
+    processor would otherwise block this request.
+    """
+    for content_id in set(content_ids):
+        with _in_flight_lock:
+            if content_id in _in_flight:
+                continue
+        try:
+            row = db.execute(
+                delete(Content)
+                .where(Content.id == content_id,
+                       ~exists().where(Document.content_id == Content.id))
+                .returning(Content.content_hash, Content.storage_key)
+                .execution_options(synchronize_session=False)
+            ).one_or_none()
+            db.commit()
+        except IntegrityError:
+            db.rollback()  # Another upload attached it in the meantime.
+            continue
+        if row is not None:
+            storage.storage_path_for_key(*row).unlink(missing_ok=True)

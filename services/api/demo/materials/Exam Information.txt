@@ -1,0 +1,12 @@
+BUSI 5001 Final Exam Information
+Sample course material written for CourseMate AI.
+
+The final exam is worth 40% of the course grade. It lasts 120 minutes, with 10 minutes of reading time before it begins. It is a closed-book exam. One double-sided A4 page of handwritten notes is allowed. Calculators are not needed.
+
+Section A has 20 multiple-choice questions worth 20 marks. It covers all four lectures.
+
+Section B has four short-answer questions worth 40 marks in total. One question comes from each lecture. Answers should be 100 to 150 words.
+
+Section C is a case study worth 40 marks. You will be given a short business scenario and asked to declare a grain, draw a star schema and recommend three KPIs. Harbour Coffee will not be the case in the exam.
+
+You must score at least 40% in the exam to pass the course, even if your overall mark is above 50%.
