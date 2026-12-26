@@ -141,19 +141,25 @@ function routes(run, fetchCover, pause) {
   return {
     "GET /status": async () => {
       const reply = await run(["login", "--check"]);
-      return { loggedIn: reply?.success === true, message: String(reply?.message ?? "") };
+      return { loggedIn: reply?.success === true }; // Nothing about whose account it is.
     },
+    // Most results cannot be played, and 100 take no longer than 20.
     "GET /search": async (query) => {
       const keyword = (query.get("keyword") ?? "").trim().slice(0, 100);
       if (!keyword) throw new BridgeError(400, "请输入歌名或歌手。");
-      return { songs: findSongs(check(await run(["search", "song", `--keyword=${keyword}`, "--limit", "20"]))) };
+      return { songs: findSongs(check(await run(["search", "song", `--keyword=${keyword}`, "--limit", "100"]))) };
     },
-    "GET /daily": async () => ({ songs: findSongs(check(await run(["recommend", "daily", "--limit", "20"]))) }),
+    "GET /daily": async () => ({ songs: findSongs(check(await run(["recommend", "daily", "--limit", "40"]))) }),
     "GET /state": readState,
     "POST /play": async (_query, request) => {
       const { id, originalId } = await readJson(request);
       if (!ENCRYPTED_ID.test(id) || !ORIGINAL_ID.test(originalId)) throw new BridgeError(400, "歌曲编号不正确。");
       return play(["play", "--song", "--encrypted-id", id, "--original-id", originalId]);
+    },
+    "POST /seek": async (_query, request) => {
+      const { position } = await readJson(request);
+      if (!Number.isInteger(position) || position < 0 || position > 86_400) throw new BridgeError(400, "跳转的位置不正确。");
+      return check(await run(["seek", String(position)]));
     },
     "POST /pause": control("pause"),
     "POST /resume": control("resume"),

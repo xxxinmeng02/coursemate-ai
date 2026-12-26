@@ -39,7 +39,7 @@ test("search passes the words as one argument, even when they look like an optio
   answer = { data: [song] };
   const response = await fetch(`${base}/search?keyword=${encodeURIComponent("--help & del")}`, { headers: PAGE });
   assert.equal((await response.json()).songs.length, 1);
-  assert.deepEqual(calls[0], ["search", "song", "--keyword=--help & del", "--limit", "20"]);
+  assert.deepEqual(calls[0], ["search", "song", "--keyword=--help & del", "--limit", "100"]);
 });
 
 test("another website is refused before any command runs", async () => {
@@ -101,4 +101,11 @@ test("covers only come from NetEase picture servers", async () => {
   assert.equal(good.headers.get("access-control-allow-origin"), PAGE.Origin);
   assert.equal(await good.text(), "picture");
   assert.deepEqual(covers, ["https://p1.music.126.net/a.jpg"]);
+});
+
+test("jumps to a whole second and refuses anything else", async () => {
+  const seek = (position) => fetch(`${base}/seek`, { method: "POST", headers: JSON_PAGE, body: JSON.stringify({ position }) });
+  assert.equal((await seek(156)).status, 200);
+  for (const position of [-1, 1.5, "--help", null, 1e9]) assert.equal((await seek(position)).status, 400);
+  assert.deepEqual(calls, [["seek", "156"]]);
 });

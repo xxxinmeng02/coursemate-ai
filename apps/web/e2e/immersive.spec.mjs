@@ -23,12 +23,25 @@ test("the default scene can be changed, stays after a reload and follows the stu
 test("a playing song takes over the background, keeps playing on another page and gives the scene back on pause", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "播放", exact: true }).click();
-  await expect.poll(() => scene(page)).toBe("flow");
+  await expect.poll(() => scene(page)).toBe("mirror");
   await page.getByRole("link", { name: "评测后台", exact: true }).click();
   await expect(page.getByRole("heading", { name: "评测后台" })).toBeVisible();
-  expect(await scene(page)).toBe("flow");
+  expect(await scene(page)).toBe("mirror");
   await page.getByRole("button", { name: "暂停", exact: true }).click();
   await expect.poll(() => scene(page)).toBe("spine");
+});
+
+test("clicking the progress bar jumps to that part of the song", async ({ page }) => {
+  await page.goto("/");
+  const bar = page.getByLabel("播放进度");
+  await expect(bar).toBeDisabled();
+  await page.getByRole("button", { name: "播放", exact: true }).click();
+  await expect(bar).toBeEnabled();
+  const box = await bar.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // The sample melodies last 180 seconds.
+  await expect.poll(async () => Math.abs(Number(await bar.inputValue()) - 90)).toBeLessThan(6);
+  await expect(page.locator(".music-progress")).toContainText("1:");
 });
 
 test("without the music service the page explains how to start it", async ({ page }) => {
@@ -43,12 +56,12 @@ test("a NetEase song plays through the music service and its cover becomes the b
   const sent = [];
   await page.route("http://127.0.0.1:8765/**", async (route) => {
     const request = route.request();
-    const { pathname } = new URL(request.url());
+    const { pathname, searchParams } = new URL(request.url());
     sent.push([pathname, request.postData()]);
     const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type" };
     if (pathname === "/cover") return route.fulfill({ headers, contentType: "image/png", body: PIXEL });
     const song = { id: ID, originalId: "123", title: "测试歌曲", artist: "测试歌手", cover: "https://p1.music.126.net/a.jpg", playable: true };
-    const replies = { "/status": { loggedIn: true, message: "" }, "/search": { songs: [song] }, "/state": { status: "playing", position: 1, duration: 100 } };
+    const replies = { "/status": { loggedIn: true }, "/search": { songs: [...(searchParams.get("keyword") === "灰色" ? [] : [song]), { ...song, id: ID.replace("3", "4"), title: "灰色歌曲", playable: false }] }, "/state": { status: "playing", position: 1, duration: 100 } };
     return route.fulfill({ headers, json: replies[pathname] ?? { success: true } });
   });
   await page.goto("/");
@@ -56,15 +69,30 @@ test("a NetEase song plays through the music service and its cover becomes the b
   await page.getByRole("button", { name: "连接网易云音乐" }).click();
   await page.getByLabel("歌名或歌手").fill("测试");
   await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await expect(page.getByText("还有 1 首不能在这里播放")).toBeVisible();
+  await expect(page.getByText("灰色歌曲")).toBeHidden();
   await page.getByRole("button", { name: /测试歌曲/ }).click();
-  await expect.poll(() => scene(page)).toBe("flow");
+  await expect.poll(() => scene(page)).toBe("mirror");
   await expect.poll(() => sent.some(([path]) => path === "/cover")).toBe(true);
+  // The song that is playing stays in the list, and the page still says that nothing new can be played.
+  await page.getByLabel("歌名或歌手").fill("灰色");
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await expect(page.getByText("这次找到的歌都不能在这里播放")).toBeVisible();
   await page.getByRole("button", { name: "关闭", exact: true }).click();
   await expect(page.locator(".music-now")).toContainText("测试歌曲");
+  const bar = page.getByLabel("播放进度");
+  await expect(bar).toBeEnabled();
+  await bar.fill("60");
+  await expect.poll(() => bar.inputValue().then(Number)).toBeGreaterThanOrEqual(60);
   await page.getByRole("button", { name: "暂停", exact: true }).click();
   await expect.poll(() => scene(page)).toBe("spine");
-  await expect.poll(() => sent.filter(([path]) => path === "/play" || path === "/pause"))
-    .toEqual([["/play", JSON.stringify({ id: ID, originalId: "123" })], ["/pause", "{}"]]);
+  // A paused song is not touched until it plays again.
+  await bar.fill("30");
+  await expect(bar).toHaveValue("30");
+  await page.getByRole("button", { name: "播放", exact: true }).click();
+  await expect.poll(() => sent.filter(([path]) => ["/play", "/pause", "/resume", "/seek"].includes(path))).toEqual([
+    ["/play", JSON.stringify({ id: ID, originalId: "123" })], ["/seek", '{"position":60}'], ["/pause", "{}"], ["/resume", "{}"], ["/seek", '{"position":30}'],
+  ]);
 });
 
 test("a finished focus round lights a star and the timer survives leaving the page", async ({ page }) => {
