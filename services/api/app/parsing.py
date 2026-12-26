@@ -230,6 +230,10 @@ def process_content(db: Session, content: Content) -> list[Chunk]:
                             )
                         )
 
+                most = storage.limit("MAX_CHUNKS_PER_DOCUMENT")
+                if most is not None and len(chunks) > most:
+                    raise ContentProcessingError("Document has too much text for this server")
+
                 db.execute(delete(Chunk).where(Chunk.content_id == content_id))
                 db.add_all(chunks)
                 locked_content.status = "ready"

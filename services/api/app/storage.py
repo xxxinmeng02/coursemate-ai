@@ -14,6 +14,13 @@ from app.i18n import t
 STORAGE_DIR = Path(os.getenv("STORAGE_DIR", "").strip() or Path(__file__).resolve().parents[1] / "storage")
 STORAGE_KEY_PREFIX = "storage"
 MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024
+
+def limit(name: str) -> int | None:
+    """A size limit for shared servers, read from the environment. Unset means no limit."""
+    value = os.getenv(name, "").strip()
+    return int(value) if value else None
+
+
 UPLOAD_CHUNK_SIZE_BYTES = 1024 * 1024
 PDF_SIGNATURE = b"%PDF-"
 PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
