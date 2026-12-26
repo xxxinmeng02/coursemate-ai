@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from fastapi import UploadFile
 
-STORAGE_DIR = Path(__file__).resolve().parents[1] / "storage"
+STORAGE_DIR = Path(os.getenv("STORAGE_DIR", "").strip() or Path(__file__).resolve().parents[1] / "storage")
 STORAGE_KEY_PREFIX = "storage"
 MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024
 UPLOAD_CHUNK_SIZE_BYTES = 1024 * 1024
@@ -139,6 +140,18 @@ def promote_staged_upload(staged: StagedUpload) -> tuple[Path, bool]:
     except FileExistsError:
         staged.path.unlink(missing_ok=True)
         return final_path, False
+    except OSError:  # Mounted cloud storage has no hard links.
+        try:
+            target = open(final_path, "xb")
+        except FileExistsError:
+            staged.path.unlink(missing_ok=True)
+            return final_path, False
+        try:
+            with target, open(staged.path, "rb") as source:
+                shutil.copyfileobj(source, target)
+        except Exception:
+            final_path.unlink(missing_ok=True)
+            raise
 
     staged.path.unlink(missing_ok=True)
     return final_path, True

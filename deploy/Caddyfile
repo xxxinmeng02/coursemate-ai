@@ -1,0 +1,25 @@
+{
+	admin off
+	auto_https off
+	servers {
+		# The host's own proxy is on a private address. Reading from the right
+		# means a visitor cannot invent an address to get around login limits.
+		trusted_proxies static private_ranges 100.64.0.0/10
+		trusted_proxies_strict
+	}
+}
+
+:{$PORT:7860} {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
