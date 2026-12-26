@@ -20,6 +20,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db, get_session_factory
+from app.i18n import t
 from app.models.course import Course
 from app.models.document import Document
 from app.models.learning import Assignment, Conversation, Message, QuizQuestion, StudySet, Task
@@ -95,18 +96,18 @@ async def block_other_sites(request: Request) -> None:
     if request.method in {"GET", "HEAD", "OPTIONS"} or origin is None or origin in allowed_origins():
         return
     if urlsplit(origin).netloc != request.headers.get("host"):
-        raise HTTPException(status_code=403, detail="这个网站不能使用 CourseMate 的接口")
+        raise HTTPException(status_code=403, detail=t("这个网站不能使用 CourseMate 的接口"))
 
 
 def current_user(user: User | None = Depends(signed_in_user)) -> User:
     if user is None:
-        raise HTTPException(status_code=401, detail="请先登录")
+        raise HTTPException(status_code=401, detail=t("请先登录"))
     return user
 
 
 def require_admin(user: User = Depends(current_user)) -> User:
     if not user.is_admin:
-        raise HTTPException(status_code=403, detail="只有网站的管理者可以打开评测后台")
+        raise HTTPException(status_code=403, detail=t("只有网站的管理者可以打开评测后台"))
     return user
 
 
@@ -128,15 +129,15 @@ def own_data_only(
     for name, value in request.path_params.items():
         model = OWNED[name]
         if not value.isdecimal():  # Endpoints also read "+7" or "7.0" as 7, which must not skip the check.
-            raise HTTPException(status_code=422, detail="地址中的编号不正确")
+            raise HTTPException(status_code=422, detail=t("地址中的编号不正确"))
         query = select(model.id).where(model.id == int(value), Course.user_id == user.id)
         if model is Message:
             query = query.join(Conversation).join(Course, Course.id == Conversation.course_id)
         elif model is not Course:
             query = query.join(Course, Course.id == model.course_id)
         if db.scalar(query) is None:
-            detail = {"course_id": "Course not found", "document_id": "Document not found"}
-            raise HTTPException(status_code=404, detail=detail.get(name, "内容不存在或已删除"))
+            detail = {"course_id": t("课程不存在或已删除"), "document_id": t("资料不存在或已删除")}
+            raise HTTPException(status_code=404, detail=detail.get(name, t("内容不存在或已删除")))
 
 
 # --- Slowing down guessing ------------------------------------------------
@@ -153,7 +154,7 @@ class Limiter:
         with self._lock:
             recent = self._recent(key)
         if len(recent) >= self.most:
-            raise HTTPException(status_code=429, detail="尝试次数太多，请过一会儿再试")
+            raise HTTPException(status_code=429, detail=t("尝试次数太多，请过一会儿再试"))
 
     def add(self, key: str) -> None:
         with self._lock:

@@ -167,6 +167,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
     credentials: "include",
     headers: {
       Accept: "application/json",
+      ...(typeof document === "undefined" ? {} : { "Accept-Language": document.documentElement.lang }),
       ...(usesModel ? connectionHeaders(parseConnection(savedConnection())) : {}),
       ...options.headers,
     },

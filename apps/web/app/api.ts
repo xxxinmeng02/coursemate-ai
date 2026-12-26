@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ApiError, onConnectionChange, parseConnection, request, savedConnection } from "./course-api";
+import { translate, useT } from "./i18n";
+import type { Translate } from "./translate";
 
 export type DocumentKind = "lecture" | "assignment" | "exam" | "notes";
 export type ProcessingState = "processing" | "indexed" | "not_indexed" | "failed";
@@ -41,11 +43,12 @@ export function send<T>(method: string, path: string, body?: unknown) {
 
 export function errorText(reason: unknown) {
   if (reason instanceof ApiError) return reason.message;
-  return "连不上后端服务，请确认它已经启动，然后重试。";
+  return translate("连不上后端服务，请确认它已经启动，然后重试。");
 }
 
-/** Load a GET endpoint. Results for an earlier path are never shown. */
+/** Load a GET endpoint, again when the language changes. Results for an earlier path are never shown. */
 export function useGet<T>(path: string) {
+  const { language } = useT();
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{ path: string; data?: T; error?: string; status?: number }>({ path });
 
@@ -61,7 +64,7 @@ export function useGet<T>(path: string) {
         }));
       });
     return () => controller.abort();
-  }, [path, version]);
+  }, [path, version, language]);
 
   const reload = useCallback(() => setVersion((value) => value + 1), []);
   const current = state.path === path ? state : { path };
@@ -107,9 +110,9 @@ export function localToday() {
     .map((part) => String(part).padStart(2, "0")).join("-");
 }
 
-export function formatDay(value: string) {
+export function formatDay(value: string, t: Translate) {
   const [year, month, day] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" })
+  return new Intl.DateTimeFormat(t.language === "zh" ? "zh-CN" : "en-GB", { month: "long", day: "numeric", weekday: "short" })
     .format(new Date(year, month - 1, day));
 }
 
@@ -121,8 +124,8 @@ export function percent(value: number | null | undefined) {
   return value === null || value === undefined ? "—" : `${Math.round(value * 100)}%`;
 }
 
-export function pageLabel(name: string, page: number | null) {
-  if (page === null) return "页码未知";
-  if (/\.pdf$/i.test(name)) return `第 ${page} 页`;
-  return /\.pptx$/i.test(name) ? `第 ${page} 张幻灯片` : `第 ${page} 节`;
+export function pageLabel(name: string, page: number | null, t: Translate) {
+  if (page === null) return t("页码未知");
+  if (/\.pdf$/i.test(name)) return t("第 {page} 页", { page });
+  return /\.pptx$/i.test(name) ? t("第 {page} 张幻灯片", { page }) : t("第 {page} 节", { page });
 }

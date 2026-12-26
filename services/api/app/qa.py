@@ -11,12 +11,13 @@ from sqlalchemy.orm import Session
 from app import llm, prompting
 from app.evidence import Source, render_sources, verify
 from app.hybrid import Strategy, retrieve
+from app.i18n import t
 
 Language = Literal["zh", "en", "bilingual"]
 Detail = Literal["brief", "standard", "deep"]
 LANGUAGES = {
     "zh": "Simplified Chinese",
-    "en": "English, in plain words for a non-native reader",
+    "en": "English only, in plain words for a non-native reader, without Chinese translations of terms",
     "bilingual": "Simplified Chinese first, then the same answer in plain English",
 }
 DETAILS = {
@@ -122,10 +123,10 @@ def answer_question(
                "retrieved": [{"document_name": s.document_name, "page": s.page} for s in sources]}
 
     if not sources:
-        status, answer, citations = "insufficient", "课程资料里没有找到相关内容。可以换个问法，或者先上传包含这部分内容的资料。", []
+        status, answer, citations = "insufficient", t("课程资料里没有找到相关内容。可以换个问法，或者先上传包含这部分内容的资料。"), []
     elif not configured:
         status, citations = "retrieval_only", [source.as_citation() for source in sources[:3]]
-        answer = "还没有连接大模型，所以没有生成回答。下面是资料里最相关的段落。"
+        answer = t("还没有连接大模型，所以没有生成回答。下面是资料里最相关的段落。")
     else:
         system, version = prompting.load("answer", options.prompt_version)
         result = llm.complete(

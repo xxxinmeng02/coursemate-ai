@@ -101,9 +101,9 @@ test("empty candidates clear old results and explain the processing/backfill req
 });
 
 for (const [status, detail] of [
-  [404, "Course not found"],
+  [404, "课程不存在或已删除"],
   [422, "UI fixture validation error"],
-  [503, "Retrieval service unavailable"],
+  [503, "检索服务暂时不可用"],
 ]) {
   test(`HTTP ${status} is visible and a later successful search recovers`, async ({ page }) => {
     const panel = await openPanel(page);

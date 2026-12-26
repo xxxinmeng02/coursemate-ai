@@ -11,6 +11,7 @@ from app import evaluation, llm, prompting
 from app.accounts import current_user
 from app.database import get_db, get_session_factory
 from app.document_processing import processing_states
+from app.i18n import t
 from app.models.course import Course
 from app.models.document import Document
 from app.models.learning import (
@@ -43,13 +44,13 @@ def overview(db: Session = Depends(get_db)) -> dict:
         "latency_p95_ms": evaluation.percentile(latencies, 0.95),
         # How far courses get through the study loop.
         "funnel": [
-            {"step": "建立课程", "courses": count(Course.id)},
-            {"step": "上传资料", "courses": count(Document.course_id)},
-            {"step": "提过问题", "courses": count(Conversation.course_id)},
-            {"step": "生成笔记", "courses": count(StudySet.course_id)},
-            {"step": "做过练习", "courses": db.scalar(
+            {"step": t("建立课程"), "courses": count(Course.id)},
+            {"step": t("上传资料"), "courses": count(Document.course_id)},
+            {"step": t("提过问题"), "courses": count(Conversation.course_id)},
+            {"step": t("生成笔记"), "courses": count(StudySet.course_id)},
+            {"step": t("做过练习"), "courses": db.scalar(
                 select(func.count(func.distinct(QuizQuestion.course_id))).join(QuizAttempt)) or 0},
-            {"step": "确认计划", "courses": count(Task.course_id, Task.scheduled_date.is_not(None))},
+            {"step": t("确认计划"), "courses": count(Task.course_id, Task.scheduled_date.is_not(None))},
         ],
         "calls": [{"feature": f, "calls": n, "failed": int(bad or 0), "input_tokens": int(i or 0),
                    "output_tokens": int(o or 0), "cost": cost if priced == n else None,
@@ -84,7 +85,7 @@ def dataset(user: User = Depends(current_user), db: Session = Depends(get_db)) -
     courses = [{"id": c.id, "name": c.name} for c in db.scalars(
                    select(Course).where(Course.user_id == user.id).order_by(Course.id))
                if not evaluation.missing_documents(db, c.id, data)]
-    return {**{k: data[k] for k in ("id", "name", "note")}, "cases": len(data["cases"]),
+    return {"id": data["id"], "name": t(data["name"]), "note": t(data["note"]), "cases": len(data["cases"]),
             "answerable": sum(c["answerable"] for c in data["cases"]), "courses": courses}
 
 
@@ -104,26 +105,26 @@ def start_run(
     data = evaluation.load_dataset()
     course = db.get(Course, payload.course_id)
     if course is None or course.user_id != user.id:
-        raise HTTPException(status_code=404, detail="Course not found")
+        raise HTTPException(status_code=404, detail=t("课程不存在或已删除"))
     if missing := evaluation.missing_documents(db, payload.course_id, data):
-        raise HTTPException(status_code=409, detail=f"这门课缺少评测资料：{'、'.join(missing)}")
+        raise HTTPException(status_code=409, detail=t("这门课缺少评测资料：{names}", names=", ".join(missing)))
     contents = [d.content for d in db.scalars(select(Document).where(Document.course_id == payload.course_id))]
     states = set(processing_states(db, contents).values())
     if "processing" in states:
-        raise HTTPException(status_code=409, detail="资料还在处理，请稍后再开始评测")
+        raise HTTPException(status_code=409, detail=t("资料还在处理，请稍后再开始评测"))
     if states != {"indexed"} and payload.config.strategy != "keyword":
-        raise HTTPException(status_code=409, detail="有资料还没有建立向量索引，请先配置向量模型并重试处理")
+        raise HTTPException(status_code=409, detail=t("有资料还没有建立向量索引，请先配置向量模型并重试处理"))
     if payload.config.generate and llm.get_llm_config() is None:
-        raise llm.LLMNotConfiguredError("还没有连接大模型，只能运行“仅检索”评测")
+        raise llm.LLMNotConfiguredError(t("还没有连接大模型，只能运行“仅检索”评测"))
     try:
         prompting.load("answer", payload.config.prompt_version)
     except LookupError:
-        raise HTTPException(status_code=422, detail="没有这个 Prompt 版本") from None
+        raise HTTPException(status_code=422, detail=t("没有这个 Prompt 版本")) from None
     config = payload.config
     label = payload.label or " · ".join(
         [config.strategy, f"top {config.top_k}"]
-        + ([f"prompt {config.prompt_version}", "改写" if config.rewrite else "不改写"] if config.generate
-           else ["仅检索", *(["人工译文"] if config.reference_query else [])]))
+        + ([f"prompt {config.prompt_version}", t("改写" if config.rewrite else "不改写")] if config.generate
+           else [t("仅检索"), *([t("人工译文")] if config.reference_query else [])]))
     run = EvalRun(course_id=payload.course_id, dataset=data["id"], label=label, status="running",
                   config=evaluation.describe_config(config))
     db.add(run)
@@ -137,7 +138,7 @@ def start_run(
 def get_run(run_id: int, db: Session = Depends(get_db)) -> dict:
     run = db.get(EvalRun, run_id)
     if run is None:
-        raise HTTPException(status_code=404, detail="评测记录不存在")
+        raise HTTPException(status_code=404, detail=t("评测记录不存在"))
     return {**_run(run, len(run.results)), "results": [
         {"id": r.id, "case_id": r.case_id, "human_verdict": r.human_verdict, **r.data} for r in run.results]}
 
@@ -150,7 +151,7 @@ class Verdict(BaseModel):
 def set_verdict(result_id: int, payload: Verdict, db: Session = Depends(get_db)) -> dict:
     result = db.get(EvalResult, result_id)
     if result is None:
-        raise HTTPException(status_code=404, detail="评测记录不存在")
+        raise HTTPException(status_code=404, detail=t("评测记录不存在"))
     result.human_verdict = payload.verdict
     db.commit()
     return {"id": result.id, "human_verdict": result.human_verdict}
@@ -160,7 +161,7 @@ def set_verdict(result_id: int, payload: Verdict, db: Session = Depends(get_db))
 def promote_result(result_id: int, db: Session = Depends(get_db)) -> dict:
     result = db.get(EvalResult, result_id)
     if result is None:
-        raise HTTPException(status_code=404, detail="评测记录不存在")
+        raise HTTPException(status_code=404, detail=t("评测记录不存在"))
     return _bad_case(evaluation.add_to_bad_cases(db, result))
 
 
@@ -191,7 +192,7 @@ def list_bad_cases(db: Session = Depends(get_db)) -> list[dict]:
 def update_bad_case(case_id: int, payload: BadCaseUpdate, db: Session = Depends(get_db)) -> dict:
     row = db.get(BadCase, case_id)
     if row is None:
-        raise HTTPException(status_code=404, detail="记录不存在")
+        raise HTTPException(status_code=404, detail=t("记录不存在"))
     for field, value in payload.model_dump(exclude_none=True).items():
         setattr(row, field, value)
     db.commit()

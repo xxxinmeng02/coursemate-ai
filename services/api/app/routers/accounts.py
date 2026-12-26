@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app import accounts
 from app.database import get_db
+from app.i18n import t
 from app.models.course import Course
 from app.models.user import User
 
@@ -50,9 +51,9 @@ def register(payload: Credentials, request: Request, response: Response, db: Ses
     registrations.check(_address(request))
     email = payload.email.strip().lower()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        raise HTTPException(status_code=422, detail="邮箱格式不正确")
+        raise HTTPException(status_code=422, detail=t("邮箱格式不正确"))
     if len(payload.password) < accounts.MIN_PASSWORD:
-        raise HTTPException(status_code=422, detail=f"密码至少要 {accounts.MIN_PASSWORD} 个字符")
+        raise HTTPException(status_code=422, detail=t("密码至少要 {n} 个字符", n=accounts.MIN_PASSWORD))
     registrations.add(_address(request))
     password_hash = accounts.hash_password(payload.password)
     for first in ([True, False] if _is_first(db) else [False]):
@@ -67,7 +68,7 @@ def register(payload: Credentials, request: Request, response: Response, db: Ses
             db.execute(update(Course).where(Course.user_id.is_(None)).values(user_id=user.id))
         accounts.start_session(db, response, user)
         return _user(user)
-    raise HTTPException(status_code=409, detail="这个邮箱已经注册过，请直接登录")
+    raise HTTPException(status_code=409, detail=t("这个邮箱已经注册过，请直接登录"))
 
 
 @router.post("/login")
@@ -79,7 +80,7 @@ def login(payload: Credentials, request: Request, response: Response, db: Sessio
     if not accounts.check_password(payload.password, user.password_hash if user else accounts.UNKNOWN_USER_HASH):
         failed_logins.add(f"{address} {email}")
         failed_addresses.add(address)
-        raise HTTPException(status_code=401, detail="邮箱或密码不正确")
+        raise HTTPException(status_code=401, detail=t("邮箱或密码不正确"))
     accounts.start_session(db, response, user)
     return _user(user)
 
