@@ -125,7 +125,7 @@ def answer_question(
         status, answer, citations = "insufficient", "课程资料里没有找到相关内容。可以换个问法，或者先上传包含这部分内容的资料。", []
     elif not configured:
         status, citations = "retrieval_only", [source.as_citation() for source in sources[:3]]
-        answer = "还没有配置大模型，所以没有生成回答。下面是资料里最相关的段落。"
+        answer = "还没有连接大模型，所以没有生成回答。下面是资料里最相关的段落。"
     else:
         system, version = prompting.load("answer", options.prompt_version)
         result = llm.complete(

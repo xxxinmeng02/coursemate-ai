@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { pageLabel, send, useAction, useGet, type ChatMessage, type Course } from "../api";
 import { TrashIcon } from "../icons";
-import { Empty, ErrorNote, Loading, RichText } from "../ui";
+import { Empty, ErrorNote, Loading, ModelNotice, RichText } from "../ui";
 
 const REASONS = ["答案不对", "引用对不上", "没答到点上", "看不懂"];
 const NOTICES: Record<string, string> = {
@@ -131,6 +131,7 @@ export default function Ask({ course, initial }: { course: Course; initial: numb
         ))}
       </aside>
       <section className="panel chat">
+        <ModelNotice>还没有连接大模型。现在可以免费查找原文，要生成回答需要连接你自己的大模型。</ModelNotice>
         <div className="messages" aria-live="polite">
           {(loading || action.busy === "open") && <Loading />}
           {!loading && messages.length === 0 && !pending && action.busy !== "open" && (

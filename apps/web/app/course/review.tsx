@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { send, useAction, useGet, type Citation, type Course } from "../api";
 import { API_URL } from "../course-api";
-import { DocumentSelect, Empty, ErrorNote, Loading, readyDocuments, Source } from "../ui";
+import { DocumentSelect, Empty, ErrorNote, Loading, ModelNotice, readyDocuments, Source } from "../ui";
 
 type Card = { front: string; back: string; citation: Citation | null };
 type StudySet = {
@@ -41,6 +41,7 @@ export default function Review({ course }: { course: Course }) {
       <section className="panel">
         <h2>生成复习资料</h2>
         <p className="muted">把一份课件整理成重点笔记、知识卡片和中英术语表，每条都带原文出处。</p>
+        <ModelNotice>生成复习资料需要先连接你自己的大模型。</ModelNotice>
         {documents.length === 0 ? <Empty title="还没有可用的资料">先在“资料”里上传课件。</Empty> : (
           <div className="form-row">
             <DocumentSelect id="review-document" label="选择资料" documents={course.documents} prefer={["lecture", "notes"]} value={documentId} onChange={setChosen} />

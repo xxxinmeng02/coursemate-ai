@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app import embeddings, llm, planner, qa, study
+from app import embeddings, llm, planner, providers, qa, study
 from app.database import get_db
 from app.embeddings import EmbeddingError
 from app.models.course import Course
@@ -48,6 +48,18 @@ def _generate(build, *args, **kwargs):
 def service_status() -> dict:
     config = llm.get_llm_config()
     return {"llm": config.model if config else None, "embeddings": embeddings.is_configured()}
+
+
+@router.get("/llm/providers")
+def llm_providers() -> dict:
+    return providers.describe()
+
+
+@router.post("/llm/test")
+def llm_test(db: Session = Depends(get_db)) -> dict:
+    """Try the key sent with this request. Costs the key's owner a few tokens."""
+    result = llm.test_connection(db)
+    return {"model": result.model, "latency_ms": result.latency_ms}
 
 
 def _task(task: Task) -> dict:
