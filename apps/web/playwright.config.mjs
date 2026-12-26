@@ -26,6 +26,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     browserName: "chromium",
+    // The interface follows the browser's language on a first visit.
+    locale: "zh-CN",
     // The course cards turn slowly by themselves; keep them still so a click always lands.
     contextOptions: { reducedMotion: "reduce" },
     headless: true,

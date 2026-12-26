@@ -40,7 +40,7 @@ def test_missing_course_returns_404(sqlite_factory, client_for):
     with client_for(sqlite_factory) as client:
         response = client.post("/courses/999999/search", json={"query": "Parallel speedup"})
     assert response.status_code == 404
-    assert response.json() == {"detail": "Course not found"}
+    assert response.json() == {"detail": "课程不存在或已删除"}
 
 
 def test_empty_course_does_not_require_provider_key(sqlite_factory, empty_course, client_for, monkeypatch):
@@ -132,7 +132,7 @@ def test_invalid_server_default_is_safe_503(sqlite_factory, empty_course, client
     with client_for(sqlite_factory) as client:
         response = client.post(f"/courses/{empty_course}/search", json={"query": "Parallel speedup"})
     assert response.status_code == 503
-    assert response.json() == {"detail": "Retrieval service unavailable"}
+    assert response.json() == {"detail": "检索服务暂时不可用"}
 
 
 def test_explicit_top_k_does_not_use_invalid_server_default(

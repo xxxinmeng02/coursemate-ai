@@ -123,6 +123,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
     cache: "no-store",
     headers: {
       Accept: "application/json",
+      ...(typeof document === "undefined" ? {} : { "Accept-Language": document.documentElement.lang }),
       ...(usesModel ? connectionHeaders(parseConnection(savedConnection())) : {}),
       ...options.headers,
     },

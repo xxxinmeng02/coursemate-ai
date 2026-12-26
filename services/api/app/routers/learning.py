@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import embeddings, llm, planner, providers, qa, study
 from app.database import get_db
 from app.embeddings import EmbeddingError
+from app.i18n import Language, every_language, t, use_language
 from app.models.course import Course
 from app.models.document import Document
 from app.models.learning import (
@@ -24,14 +25,14 @@ router = APIRouter(tags=["learning"])
 def _get(db: Session, model, row_id: int):
     row = db.get(model, row_id)
     if row is None:
-        raise HTTPException(status_code=404, detail="内容不存在或已删除")
+        raise HTTPException(status_code=404, detail=t("内容不存在或已删除"))
     return row
 
 
 def _document(db: Session, course_id: int, document_id: int) -> Document:
     document = db.get(Document, document_id)
     if document is None or document.course_id != course_id:
-        raise HTTPException(status_code=404, detail="资料不存在或已删除")
+        raise HTTPException(status_code=404, detail=t("资料不存在或已删除"))
     return document
 
 
@@ -135,19 +136,19 @@ def _message(message: Message) -> dict:
 def ask(course_id: int, payload: AskRequest, db: Session = Depends(get_db)) -> dict:
     question = payload.question.strip()
     if not question:
-        raise HTTPException(status_code=422, detail="请输入问题")
+        raise HTTPException(status_code=422, detail=t("请输入问题"))
     _get(db, Course, course_id)
     conversation, turns = None, []
     if payload.conversation_id is not None:
         conversation = _get(db, Conversation, payload.conversation_id)
         if conversation.course_id != course_id:
-            raise HTTPException(status_code=404, detail="内容不存在或已删除")
+            raise HTTPException(status_code=404, detail=t("内容不存在或已删除"))
         turns = [(m.role, m.content) for m in conversation.messages if m.status != "retrieval_only"]
     try:
         result = qa.answer_question(db, course_id, question, turns=turns,
                                     language=payload.language, detail=payload.detail)
     except EmbeddingError:
-        raise HTTPException(status_code=503, detail="向量模型不可用，请检查 EMBEDDING_ 开头的配置") from None
+        raise HTTPException(status_code=503, detail=t("向量模型不可用，请检查 EMBEDDING_ 开头的配置")) from None
     # Saved only after an answer exists, so a failed call leaves no half exchange.
     if conversation is None:
         conversation = Conversation(course_id=course_id, title=question[:80])
@@ -189,7 +190,7 @@ def give_feedback(message_id: int, payload: FeedbackRequest, db: Session = Depen
     """Store the rating; a thumbs-down also opens a bad case for the product owner."""
     message = _get(db, Message, message_id)
     if message.role != "assistant":
-        raise HTTPException(status_code=409, detail="只能评价 AI 的回答")
+        raise HTTPException(status_code=409, detail=t("只能评价 AI 的回答"))
     message.feedback, message.feedback_reason = payload.value, payload.reason
     case = db.scalar(select(BadCase).where(BadCase.message_id == message_id))
     if payload.value == -1:
@@ -197,9 +198,10 @@ def give_feedback(message_id: int, payload: FeedbackRequest, db: Session = Depen
         question = next((m.content for m in reversed(messages) if m.role == "user" and m.id < message.id), "")
         if case is None:
             case = BadCase(course_id=message.conversation.course_id, message_id=message_id,
-                           source="feedback", question=question, detail="")
+                           source="feedback", question=question, detail=t(""))
             db.add(case)
-        case.detail = f"用户反馈：{payload.reason or '未填写原因'}\n\n回答：{message.content}"
+        case.detail = t("用户反馈：{reason}\n\n回答：{answer}",
+                        reason=payload.reason or t("未填写原因"), answer=message.content)
     elif case is not None and case.status == "open":
         db.delete(case)
     db.commit()
@@ -250,7 +252,7 @@ def confirm_assignment(assignment_id: int, payload: ConfirmAssignment, db: Sessi
     """The student checks the due date and steps before they become tasks."""
     row = _get(db, Assignment, assignment_id)
     if row.confirmed:
-        raise HTTPException(status_code=409, detail="这份作业已经加入任务清单")
+        raise HTTPException(status_code=409, detail=t("这份作业已经加入任务清单"))
     row.confirmed, row.due_date = True, payload.due_date
     db.add_all(Task(course_id=row.course_id, assignment_id=row.id, title=item.title,
                     kind="assignment", minutes=item.minutes, due_date=payload.due_date)
@@ -278,14 +280,17 @@ def list_study_sets(course_id: int, db: Session = Depends(get_db)) -> list[dict]
 def create_study_set(course_id: int, payload: DocumentRequest, db: Session = Depends(get_db)) -> dict:
     document = _document(db, course_id, payload.document_id)
     data = _generate(study.build_study_set, db, document)
-    row = StudySet(course_id=course_id, title=f"{document.name} 复习笔记"[:300], data=data)
+    row = StudySet(course_id=course_id, title=t("{name} 复习笔记", name=document.name)[:300], data=data)
     db.add(row)
     db.commit()
     return {"id": row.id, "title": row.title, "created_at": row.created_at, "data": row.data}
 
 
 @router.get("/study-sets/{set_id}/export")
-def export_study_set(set_id: int, db: Session = Depends(get_db)) -> Response:
+def export_study_set(set_id: int, language: Language | None = None, db: Session = Depends(get_db)) -> Response:
+    """A download link cannot send headers, so it names the language in its address."""
+    if language:
+        use_language(language)
     row = _get(db, StudySet, set_id)
     name = url_quote(re.sub(r'[\\/:*?"<>|\r\n]+', "_", row.title) + ".md")
     return Response(study.study_set_markdown(row.title, row.data), media_type="text/markdown; charset=utf-8",
@@ -436,8 +441,8 @@ def preview_plan(course_id: int, today: date | None = None, db: Session = Depend
     course = _get(db, Course, course_id)
     today = today or date.today()
     tasks = db.scalars(select(Task).where(Task.course_id == course_id).order_by(Task.id)).all()
-    finished = {re.sub(r"（\d+/\d+）$", "", t.title) for t in tasks if t.done and t.from_plan
-                and t.scheduled_date and t.scheduled_date >= today - timedelta(days=30)}
+    finished = {re.sub(r"(（\d+/\d+）| \(\d+/\d+\))$", "", task.title) for task in tasks if task.done and task.from_plan
+                and task.scheduled_date and task.scheduled_date >= today - timedelta(days=30)}
     mastery = _mastery(db, course_id)
     items = planner.build_items(
         today=today, exam_date=course.exam_date if course.exam_date and course.exam_date >= today else None,
@@ -448,7 +453,8 @@ def preview_plan(course_id: int, today: date | None = None, db: Session = Depend
         mastery=mastery)
     # A lecture already reviewed is not scheduled again; weak topics are, because
     # they stay on the list only while quiz results still show a problem.
-    items = [i for i in items if not (i.title in finished and i.title.startswith("复习："))]
+    items = [i for i in items if not (
+        i.lecture and finished.intersection(every_language("复习：{name}", name=i.lecture)))]
     entries, dropped = planner.schedule(items, today=today, daily_minutes=course.daily_minutes)
     return {"entries": entries, "dropped": dropped,
             "weak_topics": [m.topic for m in mastery if m.level == "weak"]}

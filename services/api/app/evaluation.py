@@ -12,12 +12,13 @@ from pathlib import Path
 from statistics import mean
 
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import llm, prompting, qa
 from app.embeddings import EmbeddingError, get_embedding_config
 from app.evidence import render_sources
+from app.i18n import every_language, t
 from app.models.document import Document
 from app.models.learning import BadCase, EvalResult, EvalRun
 
@@ -203,13 +204,13 @@ def execute_run(session_factory: sessionmaker[Session], run_id: int) -> None:
                 db.add(EvalResult(run_id=run_id, case_id=case["id"], data=data))
                 db.commit()
                 if len(results) >= 3 and all(r.get("error") for r in results):
-                    raise llm.LLMError(f"连续失败，已停止：{results[-1]['error']}")
+                    raise llm.LLMError(t("连续失败，已停止：{error}", error=results[-1]["error"]))
             run.metrics, run.status = summarize(results), "completed"
         except Exception as exc:
             logger.exception("Evaluation run %s failed", run_id)
             db.rollback()
             run.status = "failed"
-            run.error = str(exc)[:300] if isinstance(exc, llm.LLMError) else "评测运行出错，详情见后端日志"
+            run.error = str(exc)[:300] if isinstance(exc, llm.LLMError) else t("评测运行出错，详情见后端日志")
             run.metrics = summarize(results) if results else None
         db.commit()
 
@@ -225,14 +226,15 @@ def describe_config(config: EvalConfig) -> dict:
 
 
 def add_to_bad_cases(db: Session, result: EvalResult) -> BadCase:
-    marker = f"评测 #{result.run_id} · {result.case_id}"
-    existing = db.scalar(select(BadCase).where(BadCase.source == "eval", func.substr(
-        BadCase.detail, 1, len(marker) + 1) == marker + "\n"))
+    name, values = "评测 #{run} · {case}", {"run": result.run_id, "case": result.case_id}
+    existing = db.scalar(select(BadCase).where(BadCase.source == "eval", or_(*(
+        func.substr(BadCase.detail, 1, len(marker) + 1) == marker + "\n"
+        for marker in every_language(name, **values)))))
     if existing:
         return existing
     data = result.data
     case = BadCase(course_id=result.run.course_id, source="eval", question=data["question"],
-                   detail=f"{marker}\n{data.get('answer') or data.get('error') or '仅检索，没有生成回答'}",
+                   detail=f"{t(name, **values)}\n{data.get('answer') or data.get('error') or t('仅检索，没有生成回答')}",
                    category=data.get("failure") or ("retrieval" if data.get("rank") is None else "unsorted"))
     db.add(case)
     db.commit()
