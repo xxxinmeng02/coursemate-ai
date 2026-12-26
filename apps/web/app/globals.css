@@ -428,14 +428,31 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: var(--accent-soft); b
 .dialog-body { padding: 24px; } .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .dialog h2 { font-size: 20px; overflow-wrap: anywhere; }
 .page-text { padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.model-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
+a.environment-pill:hover { color: #fff; border-color: rgba(255,255,255,.35); }
+.provider-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.provider-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #fff; border: 1px solid var(--border); border-radius: 14px; }
+.provider-card:hover, .provider-card.connected { border-color: var(--accent); }
+.provider-card strong { font-size: 19px; }
+.provider-card small { color: var(--muted); font-size: 14px; }
+.provider-card p { flex: 1; margin: 0; }
+.provider-tags:empty { display: none; } .provider-tags .tag { margin: 0 6px 0 0; }
+.provider-action { color: var(--accent); font-weight: 700; }
+.price-note { margin-top: 18px; }
+.steps { margin: 8px 0 0; padding-left: 22px; list-style: decimal; }
+.steps li { padding: 8px 0 8px 4px; } .steps li::marker { color: var(--accent); font-weight: 700; }
+.steps h3 { margin: 0 0 4px; } .steps p { margin-bottom: 4px; }
+form.panel > * { margin: 0; }
+.page-heading + .notice { margin-bottom: 18px; }
 @media (max-width: 900px) {
   .split, .ask-layout { grid-template-columns: minmax(0, 1fr); }
+  .provider-grid { grid-template-columns: minmax(0, 1fr); }
   .history { max-height: 180px; overflow-y: auto; }
   .document-list li { grid-template-columns: 34px minmax(0, 1fr) auto; }
   .document-list li > :nth-child(n+3) { grid-column: 2 / -1; justify-self: start; }
 }
 @media (max-width: 640px) {
-  .topnav { display: flex; } .topbar { gap: 12px; } .brand > span:last-child, .environment-pill { display: none; }
+  .topnav { display: flex; } .topbar { gap: 12px; } .brand > span:last-child, .environment-pill { display: none; } .topnav { gap: 0; } .topnav-link { white-space: nowrap; }
   .panel { padding: 16px; } .panel-head { flex-direction: column; } .stats { grid-template-columns: 1fr 1fr; }
   .edit-task { grid-template-columns: 1fr auto; } .edit-task > input { grid-column: 1 / -1; }
   .mastery li { grid-template-columns: 1fr auto; } .mastery progress { grid-column: 1 / -1; order: 3; }

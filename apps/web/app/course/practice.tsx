@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { percent, send, useAction, useGet, type Citation, type Course, type Mastery } from "../api";
-import { DocumentSelect, Empty, ErrorNote, Loading, readyDocuments, Source } from "../ui";
+import { DocumentSelect, Empty, ErrorNote, Loading, ModelNotice, readyDocuments, Source } from "../ui";
 
 type Question = {
   id: number; type: "single" | "boolean" | "short"; topic: string; difficulty: string; question: string;
@@ -85,6 +85,7 @@ export default function Practice({ course }: { course: Course }) {
       <section className="panel">
         <h2>出一组练习</h2>
         <p className="muted">题目只出自你的资料。答案在原文里找不到依据的题会自动去掉。</p>
+        <ModelNotice>出题和批改简答题需要先连接你自己的大模型。</ModelNotice>
         {documents.length === 0 ? <Empty title="还没有可用的资料">先在“资料”里上传课件。</Empty> : (
           <div className="form-row">
             <DocumentSelect id="quiz-document" label="选择资料" documents={course.documents} prefer={["lecture", "notes"]} value={documentId} onChange={setChosen} />
