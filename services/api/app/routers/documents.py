@@ -1,14 +1,16 @@
 from fastapi import (
     APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Response, UploadFile, status,
 )
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import document_processing, storage
+from app.accounts import current_user
 from app.database import get_db, get_session_factory
 from app.models.content import Content
 from app.models.course import Course
 from app.models.document import Document
+from app.models.user import User
 from app.parsing import content_pages
 from app.schemas.course import DocumentKind, DocumentSummary, DocumentUpdate
 
@@ -24,6 +26,7 @@ async def upload_document(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     kind: DocumentKind = Form("lecture"),
+    user: User = Depends(current_user),
     db: Session = Depends(get_db),
     session_factory: sessionmaker[Session] = Depends(get_session_factory),
 ) -> DocumentSummary:
@@ -37,6 +40,15 @@ async def upload_document(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Course not found",
         )
+    most = storage.limit("MAX_DOCUMENTS_PER_USER")
+    if most is not None and not user.is_admin:
+        owned = db.scalar(
+            select(func.count(Document.id)).join(Course).where(Course.user_id == user.id))
+        if owned >= most:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"每个账号最多保存 {most} 份资料，请先删除不需要的资料",
+            )
 
     staged_upload: storage.StagedUpload | None = None
     final_path = None
