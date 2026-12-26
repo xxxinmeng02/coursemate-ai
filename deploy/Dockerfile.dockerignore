@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/.venv
+**/.env
+**/.env.local
+**/storage
+**/__pycache__
+**/test-results
+**/playwright-report
+.git
+docs
+evals
+tools
