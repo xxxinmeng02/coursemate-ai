@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
+import zipfile
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -15,6 +16,8 @@ from app.models.content import Content
 TARGET_CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 200
 BOUNDARY_WINDOW = 200
+TEXT_SECTION_SIZE = 1500
+MAX_UNZIPPED_BYTES = 200 * 1024 * 1024
 logger = logging.getLogger(__name__)
 
 
@@ -26,6 +29,68 @@ def extract_pdf_pages(pdf_path: Path) -> list[str]:
     """Extract raw text in source order, one string for each PDF page."""
     reader = PdfReader(str(pdf_path))
     return [page.extract_text() or "" for page in reader.pages]
+
+
+def _extract_pptx_slides(path: Path) -> list[str]:
+    """One string per slide, including tables and speaker notes."""
+    from pptx import Presentation
+
+    with zipfile.ZipFile(path) as archive:
+        if sum(item.file_size for item in archive.infolist()) > MAX_UNZIPPED_BYTES:
+            raise ContentProcessingError("PPTX is too large when unpacked")
+
+    def shape_text(shape) -> list[str]:
+        if shape.shape_type == 6:  # group
+            return [line for child in shape.shapes for line in shape_text(child)]
+        if getattr(shape, "has_table", False) and shape.has_table:
+            return [" | ".join(cell.text for cell in row.cells) for row in shape.table.rows]
+        return [shape.text_frame.text] if shape.has_text_frame else []
+
+    slides = []
+    for slide in Presentation(str(path)).slides:
+        lines = [line for shape in slide.shapes for line in shape_text(shape)]
+        if slide.has_notes_slide and slide.notes_slide.notes_text_frame:
+            notes = slide.notes_slide.notes_text_frame.text.strip()
+            if notes:
+                lines.append(f"Speaker notes: {notes}")
+        slides.append("\n".join(lines))
+    return slides
+
+
+def _extract_text_sections(path: Path) -> list[str]:
+    """Split plain text or subtitles into numbered sections that citations can point to."""
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("gb18030", errors="replace")
+    text = normalize_text(text.replace("\x00", ""))
+    if path.suffix in {".srt", ".vtt"}:
+        lines = [line for line in text.split("\n")
+                 if line and "-->" not in line and not line.isdigit() and line != "WEBVTT"]
+        text = "\n".join(lines)
+    sections: list[str] = []
+    for block in re.split(r"\n\s*\n", text):
+        if sections and len(sections[-1]) + len(block) < TEXT_SECTION_SIZE:
+            sections[-1] += "\n\n" + block
+        else:
+            sections.append(block)
+    return sections
+
+
+def extract_pages(path: Path) -> list[str]:
+    """Pages of a PDF, slides of a PPTX, or sections of a text file."""
+    if path.suffix == ".pdf":
+        return extract_pdf_pages(path)
+    if path.suffix == ".pptx":
+        return _extract_pptx_slides(path)
+    return _extract_text_sections(path)
+
+
+def content_pages(content: Content) -> list[str]:
+    """Normalized page texts, without the overlap that chunks carry."""
+    path = storage.storage_path_for_key(content.content_hash, content.storage_key)
+    return [normalize_text(page) for page in extract_pages(path)]
 
 
 def normalize_text(text: str) -> str:
@@ -146,8 +211,9 @@ def process_content(db: Session, content: Content) -> list[Chunk]:
             with db.begin_nested():
                 locked_content.status = "processing"
                 db.flush()
-                pdf_path = storage.storage_path_for_hash(locked_content.content_hash)
-                extracted_pages = extract_pdf_pages(pdf_path)
+                path = storage.storage_path_for_key(
+                    locked_content.content_hash, locked_content.storage_key)
+                extracted_pages = extract_pages(path)
                 normalized_pages = [normalize_text(page) for page in extracted_pages]
                 if not _has_meaningful_text(normalized_pages):
                     raise ContentProcessingError("PDF contains no meaningful extracted text")

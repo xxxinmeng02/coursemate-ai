@@ -1,0 +1,29 @@
+{
+ "name": "示例课程：商业智能 BUSI 5001",
+ "documents": [
+  {
+   "name": "Lecture 1 - BI and Data Warehousing.pdf",
+   "kind": "lecture"
+  },
+  {
+   "name": "Lecture 2 - Dimensional Modelling.pdf",
+   "kind": "lecture"
+  },
+  {
+   "name": "Lecture 3 - ETL and Data Quality.pdf",
+   "kind": "lecture"
+  },
+  {
+   "name": "Lecture 4 - KPIs and Dashboards.pptx",
+   "kind": "lecture"
+  },
+  {
+   "name": "Assignment 2 Specification.pdf",
+   "kind": "assignment"
+  },
+  {
+   "name": "Exam Information.txt",
+   "kind": "exam"
+  }
+ ]
+}

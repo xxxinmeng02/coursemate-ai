@@ -1,7 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+DocumentKind = Literal["lecture", "assignment", "exam", "notes"]
 
 
 class CourseCreate(BaseModel):
@@ -26,6 +28,19 @@ class CourseSummary(BaseModel):
     id: int
     name: str
     created_at: datetime
+    exam_date: date | None = None
+    daily_minutes: int = 60
+
+
+class CourseSettings(BaseModel):
+    """Planning inputs the student controls."""
+
+    exam_date: date | None = None
+    daily_minutes: int = Field(default=60, ge=15, le=600)
+
+
+class DocumentUpdate(BaseModel):
+    kind: DocumentKind
 
 
 class DocumentSummary(BaseModel):
@@ -35,14 +50,12 @@ class DocumentSummary(BaseModel):
     name: str
     created_at: datetime
     status: str
+    kind: DocumentKind = "lecture"
     # Derived for the UI: parse status plus whether vectors are searchable.
     processing_state: Literal["processing", "indexed", "not_indexed", "failed"]
 
 
-class CourseDetail(BaseModel):
+class CourseDetail(CourseSummary):
     """Course information plus its documents and their processing status."""
 
-    id: int
-    name: str
-    created_at: datetime
     documents: list[DocumentSummary]

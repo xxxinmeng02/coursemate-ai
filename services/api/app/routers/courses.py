@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
-from app.document_processing import processing_states
+from app.document_processing import processing_states, remove_unused_contents
 from app.models.course import Course
 from app.models.document import Document
 from app.embeddings import EmbeddingError
@@ -15,6 +15,7 @@ from app.schemas.retrieval import (
 from app.schemas.course import (
     CourseCreate,
     CourseDetail,
+    CourseSettings,
     CourseSummary,
     DocumentSummary,
 )
@@ -105,17 +106,31 @@ def get_course(course_id: int, db: Session = Depends(get_db)) -> CourseDetail:
         id=course.id,
         name=course.name,
         created_at=course.created_at,
+        exam_date=course.exam_date,
+        daily_minutes=course.daily_minutes,
         documents=[
             DocumentSummary(
                 id=doc.id,
                 name=doc.name,
                 created_at=doc.created_at,
                 status=doc.content.status,
+                kind=doc.kind,
                 processing_state=states[doc.content_id],
             )
             for doc in documents
         ],
     )
+
+
+@router.patch("/{course_id}", response_model=CourseSummary)
+def update_course(course_id: int, payload: CourseSettings, db: Session = Depends(get_db)) -> Course:
+    """Save the exam date and daily study time used for planning."""
+    course = db.get(Course, course_id)
+    if course is None:
+        raise HTTPException(status_code=404, detail="Course not found")
+    course.exam_date, course.daily_minutes = payload.exam_date, payload.daily_minutes
+    db.commit()
+    return course
 
 
 @router.delete("/{course_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -129,8 +144,10 @@ def delete_course(course_id: int, db: Session = Depends(get_db)) -> Response:
             detail="Course not found",
         )
 
+    content_ids = [document.content_id for document in course.documents]
     db.delete(course)
     db.commit()
+    remove_unused_contents(db, content_ids)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
