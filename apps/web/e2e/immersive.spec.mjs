@@ -31,6 +31,19 @@ test("a playing song takes over the background, keeps playing on another page an
   await expect.poll(() => scene(page)).toBe("spine");
 });
 
+test("clicking the progress bar jumps to that part of the song", async ({ page }) => {
+  await page.goto("/");
+  const bar = page.getByLabel("播放进度");
+  await expect(bar).toBeDisabled();
+  await page.getByRole("button", { name: "播放", exact: true }).click();
+  await expect(bar).toBeEnabled();
+  const box = await bar.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // The sample melodies last 180 seconds.
+  await expect.poll(async () => Math.abs(Number(await bar.inputValue()) - 90)).toBeLessThan(6);
+  await expect(page.locator(".music-progress")).toContainText("1:");
+});
+
 test("without the music service the page explains how to start it", async ({ page }) => {
   await page.route("http://127.0.0.1:8765/**", (route) => route.abort());
   await page.goto("/");
@@ -67,10 +80,19 @@ test("a NetEase song plays through the music service and its cover becomes the b
   await expect(page.getByText("这次找到的歌都不能在这里播放")).toBeVisible();
   await page.getByRole("button", { name: "关闭", exact: true }).click();
   await expect(page.locator(".music-now")).toContainText("测试歌曲");
+  const bar = page.getByLabel("播放进度");
+  await expect(bar).toBeEnabled();
+  await bar.fill("60");
+  await expect.poll(() => bar.inputValue().then(Number)).toBeGreaterThanOrEqual(60);
   await page.getByRole("button", { name: "暂停", exact: true }).click();
   await expect.poll(() => scene(page)).toBe("spine");
-  await expect.poll(() => sent.filter(([path]) => path === "/play" || path === "/pause"))
-    .toEqual([["/play", JSON.stringify({ id: ID, originalId: "123" })], ["/pause", "{}"]]);
+  // A paused song is not touched until it plays again.
+  await bar.fill("30");
+  await expect(bar).toHaveValue("30");
+  await page.getByRole("button", { name: "播放", exact: true }).click();
+  await expect.poll(() => sent.filter(([path]) => ["/play", "/pause", "/resume", "/seek"].includes(path))).toEqual([
+    ["/play", JSON.stringify({ id: ID, originalId: "123" })], ["/seek", '{"position":60}'], ["/pause", "{}"], ["/resume", "{}"], ["/seek", '{"position":30}'],
+  ]);
 });
 
 test("a finished focus round lights a star and the timer survives leaving the page", async ({ page }) => {
