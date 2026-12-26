@@ -33,7 +33,7 @@ def factory():
 
 
 @pytest.fixture()
-def client(factory, tmp_path, monkeypatch):
+def client(factory, tmp_path, monkeypatch, sign_in):
     monkeypatch.setattr(storage, "STORAGE_DIR", tmp_path)
     monkeypatch.delenv("EMBEDDING_MODEL", raising=False)
     monkeypatch.delenv("EMBEDDING_REVISION", raising=False)
@@ -48,7 +48,7 @@ def client(factory, tmp_path, monkeypatch):
     try:
         # TestClient runs background tasks before returning the response.
         with TestClient(app) as test_client:
-            yield test_client
+            yield sign_in(test_client)
     finally:
         app.dependency_overrides.clear()
         document_processing._in_flight.clear()

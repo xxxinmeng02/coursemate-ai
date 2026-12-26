@@ -5,9 +5,13 @@ This process never connects to the configured application DB or embedding API.
 Search scores/text are fixture data, not a semantic-search quality measurement.
 """
 import argparse
+import atexit
+from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -15,7 +19,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 import uvicorn
 
 import app.models  # noqa: F401
@@ -25,18 +28,25 @@ from app.main import app
 from app.models.content import Content
 from app.models.course import Course
 from app.models.document import Document
+from app.models.user import LoginSession, User
 from app.retrieval import CourseNotFoundError, RetrievalResult
 import app.routers.courses as courses_router
 
 
 def configure_fixture(events_path=None):
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False},
-                           poolclass=StaticPool)
+    # A file, not memory: the page sends requests in parallel, and each needs its own connection.
+    folder = TemporaryDirectory(ignore_cleanup_errors=True)
+    atexit.register(folder.cleanup)
+    engine = create_engine(f"sqlite:///{Path(folder.name) / 'fixture.db'}")
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     with factory() as db:
-        db.add_all([Course(id=1, name="UI fixture - Retrieval interaction test"),
-                    Course(id=2, name="UI fixture - Second course")])
+        db.add(User(id=1, email="owner@example.com", password_hash="unused", is_admin=True))
+        db.flush()
+        db.add(LoginSession(token_hash=hashlib.sha256(b"ui-fixture-session").hexdigest(), user_id=1,
+                            expires_at=datetime.now(timezone.utc) + timedelta(days=1)))
+        db.add_all([Course(id=1, user_id=1, name="UI fixture - Retrieval interaction test"),
+                    Course(id=2, user_id=1, name="UI fixture - Second course")])
         content = Content(id=1, content_hash="a" * 64, storage_key="ui-fixture/unused.pdf",
                           file_type="application/pdf", status="ready")
         db.add(content)

@@ -12,7 +12,7 @@ from app.models.chunk import Chunk
 
 
 @pytest.fixture()
-def client_for():
+def client_for(sign_in):
     @contextmanager
     def client(factory):
         def get_session():
@@ -21,7 +21,7 @@ def client_for():
         app.dependency_overrides[get_db] = get_session
         try:
             with TestClient(app) as test_client:
-                yield test_client
+                yield sign_in(test_client)
         finally:
             app.dependency_overrides.pop(get_db, None)
     return client

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { AccountGate } from "./account";
 import { Immersive } from "./immersive/immersive";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-CN" data-scene="spine" suppressHydrationWarning>
-      <body><Immersive>{children}</Immersive></body>
+      <body><Immersive><AccountGate>{children}</AccountGate></Immersive></body>
     </html>
   );
 }

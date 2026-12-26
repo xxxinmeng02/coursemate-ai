@@ -93,6 +93,21 @@ input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(-
 .environment-pill:hover { color: #fff; }
 .live-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
 .topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+.account-menu { position: relative; }
+.account-menu summary { list-style: none; cursor: pointer; }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-card {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 6; width: max-content; max-width: min(300px, 80vw); padding: 16px; display: grid; gap: 12px;
+  background: rgba(var(--tint), .94); border: 1px solid var(--border); border-radius: 16px;
+}
+.account-card p { margin: 0; overflow-wrap: anywhere; }
+
+/* Sign in and register */
+.entrance { min-height: calc(100dvh - var(--bar) - 40px); display: grid; place-items: center; padding: 24px var(--side); }
+.entrance .panel { width: min(420px, 100%); }
+.entrance .field { flex: none; }
+.entrance h1 { margin-bottom: 4px; font-size: 28px; }
+.entrance p { margin: 0; }
 
 /* Buttons */
 .button {

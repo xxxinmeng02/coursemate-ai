@@ -1,10 +1,10 @@
-import os
-
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.accounts import allowed_origins, block_other_sites, own_data_only, require_admin
 from app.llm import InvalidLLMSettingsError, LLMError, LLMNotConfiguredError, use_request_config
+from app.routers.accounts import router as accounts_router
 from app.routers.courses import router as courses_router
 from app.routers.documents import router as documents_router
 from app.routers.admin import router as admin_router
@@ -19,23 +19,20 @@ async def request_llm(
     use_request_config(x_llm_provider, x_llm_model, x_llm_key)
 
 
-app = FastAPI(title="CourseMate AI API", dependencies=[Depends(request_llm)])
+app = FastAPI(title="CourseMate AI API", dependencies=[Depends(block_other_sites), Depends(request_llm)])
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000", "http://127.0.0.1:3000",
-        *filter(None, os.getenv("EXTRA_CORS_ORIGINS", "").split(",")),
-    ],
+    allow_origins=allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(courses_router)
-app.include_router(documents_router)
-app.include_router(learning_router)
-app.include_router(admin_router)
+app.include_router(accounts_router)
+for student_router in (courses_router, documents_router, learning_router):
+    app.include_router(student_router, dependencies=[Depends(own_data_only)])
+app.include_router(admin_router, dependencies=[Depends(require_admin)])
 
 
 @app.exception_handler(LLMNotConfiguredError)

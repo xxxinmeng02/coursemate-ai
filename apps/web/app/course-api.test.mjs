@@ -8,7 +8,7 @@ const source = readFileSync(new URL("./course-api.ts", import.meta.url), "utf8")
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 });
-const { ApiError, listCourses, processDocument, savedConnection, saveConnection, searchCourse } = await import(
+const { ApiError, listCourses, processDocument, savedConnection, saveConnection, setAccount, searchCourse } = await import(
   "data:text/javascript;base64," + Buffer.from(outputText).toString("base64"));
 
 const originalFetch = globalThis.fetch;
@@ -87,18 +87,47 @@ test("the user's key travels with actions, never with reads, and can be removed"
   const sent = [];
   globalThis.fetch = async (url, options) => { sent.push(options.headers["X-LLM-Key"]); return Response.json([]); };
   try {
+    setAccount({ id: 7, email: "a@example.com", is_admin: false });
     saveConnection({ provider: "qwen", model: "qwen3.8-flash", key: "sk-test" });
     await searchCourse(1, "q");
     await listCourses();
     // Not remembered: the lasting copy must disappear.
     saveConnection({ provider: "qwen", model: "qwen3.8-flash", key: "sk-other" }, false);
-    assert.equal(window.localStorage.getItem("coursemate.llm"), null);
+    assert.equal(window.localStorage.getItem("coursemate.llm.7"), null);
     await searchCourse(1, "q");
     saveConnection(null);
     assert.equal(savedConnection(), null);
     await searchCourse(1, "q");
+    setAccount(null);
   } finally {
     delete globalThis.window;
   }
   assert.deepEqual(sent, ["sk-test", undefined, "sk-other", undefined]);
+});
+
+test("people sharing a browser never use each other's key", () => {
+  const store = (values = new Map()) => ({ getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: (k) => values.delete(k) });
+  globalThis.window = { localStorage: store(), sessionStorage: store() };
+  const owner = { id: 1, email: "owner@example.com", is_admin: true };
+  const student = { id: 2, email: "student@example.com", is_admin: false };
+  try {
+    window.localStorage.setItem("coursemate.llm", "saved before accounts existed");
+    setAccount(student);
+    assert.equal(savedConnection(), null);
+    setAccount(owner); // The old key belongs to the owner and moves to that account.
+    assert.equal(savedConnection(), "saved before accounts existed");
+    assert.equal(window.localStorage.getItem("coursemate.llm"), null);
+    setAccount(student);
+    assert.equal(savedConnection(), null);
+    setAccount(null);
+    assert.equal(savedConnection(), null);
+  } finally {
+    setAccount(null);
+    delete globalThis.window;
+  }
+});
+
+test("requests carry the sign-in cookie", async () => {
+  globalThis.fetch = async (url, options) => { assert.equal(options.credentials, "include"); return Response.json([]); };
+  await listCourses();
 });
