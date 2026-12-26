@@ -120,11 +120,15 @@ vec3 scene(vec2 uv,vec2 p){float t=uT*uF,hz=-.17;vec2 q=p-vec2(0,hz);vec3 c;if(q
  float by=abs(q.y-.012);c=mix(c,vec3(.03,.03,.07),smoothstep(.0045,.003,by));for(int i=0;i<2;i++){float f=float(i);float x=(q.x*(9.+f*3.)+t*(f<.5?.55:-.42));float cx=fract(x)-.5;float r=h1(floor(x)+f*50.);c+=(f<.5?vec3(1.,.85,.62):vec3(1.,.14,.10))*exp(-length(vec2(cx/(9.+f*3.),q.y-.017-.003*f))*260.)*step(.35,r)*1.4;}
  c+=vec3(1.,.75,.45)*exp(-length(vec2((fract(q.x*7.)-.5)/7.,q.y-.026))*200.)*.9;c*=1.-.26*dot(p,p);return pow(tone(c*1.18),vec3(.90));}`,
   // The cover melted into slow light
+  // The cover itself in the middle, melting into its own flowing colours
   flow: COMMON + `
+vec3 middle(vec2 p,vec3 c,float t){float a=uR.x/uR.y;vec2 q=p/max(1.,min(a,1.6)*.8);
+ q+=.010*vec2(sin(q.y*7.+t*9.),cos(q.x*6.-t*8.))+.02*(vec2(fbm(p*3.+t*2.),fbm(p*3.+9.-t*2.))-.5);q*=.98-.02*sin(t*3.)-uB*.02;
+ float edge=max(abs(q.x),abs(q.y))+.10*(fbm(p*4.+t*2.)-.5);return mix(texture(uA,clamp(q+.5,.002,.998)).rgb,c,smoothstep(.30,.50,edge));}
 vec3 scene(vec2 uv,vec2 p){float t=uT*uF*.09;vec2 q=p*.62*rot(t*.35);vec2 w=vec2(fbm(q*1.5+t),fbm(q*1.5+vec2(4.,1.)-t));w=vec2(fbm(q*1.3+w*2.2+t*.6),fbm(q*1.3+w*2.4+7.));
  vec2 u=.5+q*.75+(w-.5)*(1.5+uB*.35);u=abs(fract(u*.5+.25)*2.-1.);vec3 c=textureLod(uA,u,4.6).rgb;vec3 d=textureLod(uA,1.-u.yx,5.4).rgb;
  c=mix(c,d,smoothstep(.35,.75,w.y)*.55);float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,1.38);c*=.80+.55*smoothstep(.3,.72,w.x)+uE*.25;
- c*=mix(1.,.62,uD);return clamp(c*(1.-.45*dot(p,p)*.7),0.,1.);}`,
+ c=middle(p,c,t);c*=mix(1.,.62,uD);return clamp(c*(1.-.45*dot(p,p)*.7),0.,1.);}`,
   // The cover as a sky above moving water
   mirror: COMMON + WAVES + `
 vec3 cov(vec2 p){float asp=uR.x/uR.y;float a=max(asp,1.);vec2 u=vec2(p.x/a+.5+uM.x*.012,.5+p.y/a);u=.5+(u-.5)*(.94-.03*sin(uT*.13*uF)-uB*.015);

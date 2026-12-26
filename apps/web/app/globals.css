@@ -80,7 +80,7 @@ input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(-
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 16px var(--side);
   background: linear-gradient(rgba(var(--tint), .9), rgba(var(--tint), .7) 60%, transparent); transition: opacity .6s;
 }
-.brand { margin-right: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.brand { margin-right: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .topnav, .segmented {
   display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: 99px; background: rgba(var(--tint), .55);
 }
@@ -408,6 +408,7 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: rgba(255, 255, 255, .
 .songs span { min-width: 0; overflow-wrap: anywhere; }
 .songs small { display: block; color: var(--muted); font-size: 14px; }
 .cover { flex: none; width: 52px; height: 52px; object-fit: cover; border-radius: 10px; }
+.songs + details > summary { padding: 6px 8px; cursor: pointer; }
 .song-search { display: flex; gap: 8px; margin-bottom: 10px; }
 
 /* Music bar */
@@ -445,6 +446,8 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: rgba(255, 255, 255, .
 
 @media (max-width: 1080px) {
   .switch span, .environment-pill { display: none; }
+  .topnav-link { padding: 6px 11px; }
+  .topbar .button { padding: 0 14px; }
 }
 @media (max-width: 900px) {
   .topbar { flex-wrap: wrap; }
@@ -463,7 +466,11 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: rgba(255, 255, 255, .
 }
 @media (max-width: 640px) {
   :root { --bar: 66px; }
-  .topbar { gap: 10px; padding: 12px var(--side); }
+  .topbar { gap: 10px 6px; padding: 12px var(--side); }
+  .topbar .button { min-height: 38px; padding: 0 10px; font-size: 13px; }
+  .topbar-actions { gap: 5px; }
+  .topnav-link { padding: 6px 7px; font-size: 14px; }
+  .brand { gap: 6px; font-size: 15px; }
   .page-content { padding-top: 12px; }
   .panel { padding: 16px; }
   .panel-head { flex-wrap: wrap; }
@@ -477,7 +484,7 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: rgba(255, 255, 255, .
   .ring-card { width: 220px; height: 146px; margin: -73px 0 0 -110px; padding: 16px; }
   .ring-card strong { font-size: 19px; }
   .music-bar { bottom: 12px; gap: 10px; padding-right: 10px; }
-  .music-now { flex: 1; width: auto; }
+  .music-now { flex: 1; width: auto; min-width: 0; }
   .music-previous, .music-progress, .music-bar .switch { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {

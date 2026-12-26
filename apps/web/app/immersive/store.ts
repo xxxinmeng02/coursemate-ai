@@ -28,7 +28,7 @@ type State = {
 };
 
 const STORAGE = "coursemate.immersive";
-const DEFAULTS: Settings = { scene: "spine", effect: "flow", layout: "ring", follow: true, motion: 1, glass: 0.46, rain: 0, sea: 0, stars: 0 };
+const DEFAULTS: Settings = { scene: "spine", effect: "mirror", layout: "ring", follow: true, motion: 1, glass: 0.46, rain: 0, sea: 0, stars: 0 };
 const SAMPLES: Track[] = MELODIES.map((melody) => ({ id: `melody-${melody.cover}`, title: melody.title, artist: "示例旋律", kind: "melody", melody }));
 const INITIAL: State = {
   settings: DEFAULTS, tracks: SAMPLES, current: SAMPLES[0].id, playing: false, message: "",
