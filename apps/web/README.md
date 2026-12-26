@@ -52,6 +52,13 @@ headline falls back to a system font until its characters are added.
 
 NetEase Cloud Music plays through [`tools/music-bridge`](../../tools/music-bridge/README.md).
 
+## Languages
+
+The Chinese text in the code is the key. Components call `const t = useT()` from `app/i18n.tsx` and
+write `t("还有 {n} 天", { n })`; code outside components uses `translate()`. The English goes in `app/en.ts`
+under the same Chinese text, and `npm test` lists any text without it. Every request sends the chosen
+language as `Accept-Language`, and the API translates its messages in `services/api/app/i18n.py`.
+
 ## Verification
 
 Course detail pages include a collapsed **Retrieval debug** panel. It calls
@@ -80,6 +87,6 @@ npm run test:e2e
 The pretest builds with Webpack. Playwright then starts the web app and an
 isolated in-memory API fixture, runs a separate headless Chromium, and stops the
 test services. No real embedding requests or production database writes occur.
-The 21 cases cover retrieval results, errors, retries, cancellation, responsive
-layouts, and the scenes, music and focus timer. See the [UI QA report](../../docs/RETRIEVAL_UI_QA.md) for screenshots and
+The 25 cases cover retrieval results, errors, retries, cancellation, responsive
+layouts, both languages, and the scenes, music and focus timer. See the [UI QA report](../../docs/RETRIEVAL_UI_QA.md) for screenshots and
 the distinction between UI testing and real retrieval quality.
