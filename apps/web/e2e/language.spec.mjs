@@ -65,4 +65,35 @@ test.describe("a browser set to English", () => {
     await expect(page.getByText("Review: MIT6_006S20_lec10.pdf")).toBeVisible();
     expect(await chineseOnPage(page)).toEqual([]);
   });
+
+  test("signing up works in English, and the form can switch to Chinese", async ({ browser }) => {
+    const visitor = await browser.newContext({ locale: "en-GB", storageState: { cookies: [], origins: [] } });
+    const page = await visitor.newPage();
+    await page.goto("/login");
+    await expect(page).toHaveTitle("Sign in · CourseMate AI");
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    expect(await chineseOnPage(page), "login").toEqual([]);
+    await page.getByLabel("Email", { exact: true }).fill("english@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("not the password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.locator(".upload-error")).toHaveText("The email or password is wrong");
+
+    await page.getByRole("link", { name: "Create one" }).click();
+    await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
+    expect(await chineseOnPage(page), "register").toEqual([]);
+    await page.getByRole("button", { name: "切换到中文" }).click();
+    await expect(page.getByRole("heading", { name: "注册账号" })).toBeVisible();
+    await page.getByRole("button", { name: "Switch to English" }).click();
+
+    await page.getByLabel("Email", { exact: true }).fill("english@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("a long password");
+    await page.getByLabel("Repeat password").fill("a long password");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByText("Account", { exact: true }).click();
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    expect(await chineseOnPage(page), "home").toEqual([]);
+    await page.goto("/admin");
+    await expect(page.getByText("Only the site owner can open this page")).toBeVisible();
+    await visitor.close();
+  });
 });

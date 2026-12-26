@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, ReactNode, useEffect, useRef } from "react";
+import { AccountMenu, useAccount } from "./account";
 import { pageLabel, useModel, type Citation, type CourseDocument } from "./api";
 import { LanguageSwitch, useT } from "./i18n";
 import { BookIcon, CloseIcon } from "./icons";
@@ -13,6 +14,7 @@ const NAV = [["home", "/", "学习工作台"], ["focus", "/focus", "专注"], ["
 export function Shell({ active, children }: { active: "home" | "focus" | "models" | "admin"; children: ReactNode }) {
   const t = useT();
   const { model, loading } = useModel();
+  const { user } = useAccount();
   return (
     <div className="app-page">
       <header className="topbar">
@@ -20,13 +22,14 @@ export function Shell({ active, children }: { active: "home" | "focus" | "models
           <span className="brand-mark"><BookIcon width={21} height={21} /></span><span>CourseMate AI</span>
         </Link>
         <nav className="topnav" aria-label={t("主导航")}>
-          {NAV.map(([key, href, label]) => <Link className="topnav-link" key={key} href={href} aria-current={active === key ? "page" : undefined}>{t(label)}</Link>)}
+          {NAV.filter(([key]) => key !== "admin" || user?.is_admin).map(([key, href, label]) => <Link className="topnav-link" key={key} href={href} aria-current={active === key ? "page" : undefined}>{t(label)}</Link>)}
         </nav>
         {!loading && <Link className="environment-pill" href="/models">{model ? <><span className="live-dot" />{model}</> : t("未连接大模型")}</Link>}
         <div className="topbar-actions">
           <LanguageSwitch />
           <button className="button secondary" type="button" onClick={() => openDrawer("scenes")}>{t("布景")}</button>
           <button className="button secondary scenery-only" type="button" onClick={() => setBare(true)}>{t("只看风景")}</button>
+          <AccountMenu />
         </div>
       </header>
       {children}

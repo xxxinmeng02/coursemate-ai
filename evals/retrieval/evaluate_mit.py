@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
@@ -146,6 +147,8 @@ def request_json(url, body=None):
     payload = json.dumps(body).encode() if body is not None else None
     request = Request(url, data=payload, headers={
         "Accept": "application/json", "Content-Type": "application/json",
+        # The Course belongs to an account: copy this cookie from the signed-in browser.
+        "Cookie": f"coursemate_session={os.getenv('COURSEMATE_SESSION', '')}",
     })
     with urlopen(request, timeout=90) as response:
         return json.load(response)
