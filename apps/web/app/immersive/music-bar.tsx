@@ -1,17 +1,42 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { NextIcon, PauseIcon, PlayIcon, PreviousIcon } from "../icons";
 import { Cover } from "./cover";
-import { change, currentTrack, openDrawer, progress, skip, toggle, useImmersive } from "./store";
+import { change, clock, currentTrack, openDrawer, seek, skip, toggle, useImmersive } from "./store";
+
+const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 function Progress() {
-  const bar = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLInputElement>(null);
+  const [{ position, duration }, setNow] = useState({ position: 0, duration: 0 });
+  /** Where the student is dragging to. The song only jumps when they let go. */
+  const [drag, setDrag] = useState<number | null>(null);
   useEffect(() => {
-    const timer = setInterval(() => { if (bar.current) bar.current.style.width = `${progress() * 100}%`; }, 500);
+    const timer = setInterval(() => setNow(clock()), 500);
     return () => clearInterval(timer);
   }, []);
-  return <div className="music-progress" aria-hidden="true"><i ref={bar} /></div>;
+  useEffect(() => {
+    // React calls onChange on every move, so listen for the browser's own event at the end of a move.
+    const input = bar.current;
+    const jump = () => {
+      void seek(Number(input?.value));
+      setNow(clock());
+      setDrag(null);
+    };
+    input?.addEventListener("change", jump);
+    return () => input?.removeEventListener("change", jump);
+  }, []);
+  const shown = drag ?? position;
+  const played = duration ? shown / duration * 100 : 0;
+  return (
+    <div className="music-progress">
+      <span>{time(shown)}</span>
+      <input ref={bar} type="range" aria-label="播放进度" aria-valuetext={`${time(shown)} / ${time(duration)}`} min={0} max={Math.floor(duration) || 1} step={1}
+        value={Math.floor(shown)} disabled={!duration} style={{ "--played": `${played}%` } as CSSProperties} onChange={(event) => setDrag(Number(event.target.value))} />
+      <span>{time(duration)}</span>
+    </div>
+  );
 }
 
 export function MusicBar() {
