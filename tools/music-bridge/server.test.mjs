@@ -39,7 +39,7 @@ test("search passes the words as one argument, even when they look like an optio
   answer = { data: [song] };
   const response = await fetch(`${base}/search?keyword=${encodeURIComponent("--help & del")}`, { headers: PAGE });
   assert.equal((await response.json()).songs.length, 1);
-  assert.deepEqual(calls[0], ["search", "song", "--keyword=--help & del", "--limit", "20"]);
+  assert.deepEqual(calls[0], ["search", "song", "--keyword=--help & del", "--limit", "100"]);
 });
 
 test("another website is refused before any command runs", async () => {

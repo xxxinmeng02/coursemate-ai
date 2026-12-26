@@ -4,7 +4,7 @@ import Image from "next/image";
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "../ui";
 import { Cover } from "./cover";
-import { BridgeOffline, netease } from "./netease";
+import { BridgeOffline, hasBridge, netease } from "./netease";
 import { EFFECTS, LAYOUTS, SCENES, thumbnail, type EffectId, type LayoutId, type SceneId } from "./scenes";
 import { addFiles, change, choose, chooseEffect, chooseScene, openDrawer, replaceCover, setNeteaseSongs, setNoise, useImmersive, type Track } from "./store";
 
@@ -67,7 +67,7 @@ function Songs({ tracks }: { tracks: Track[] }) {
       const locked = track.kind === "netease" && !track.song.playable;
       return (
         <li key={track.id}><button type="button" aria-pressed={track.id === current} disabled={locked} onClick={() => void choose(track.id)}>
-          <Cover track={track} size={52} /><span>{track.title}<small>{track.artist}{locked && "，暂时不能播放"}</small></span>
+          <Cover track={track} size={52} /><span>{track.title}<small>{track.artist}</small></span>
         </button></li>
       );
     })}</ul>
@@ -93,6 +93,7 @@ function Netease({ tracks }: { tracks: Track[] }) {
     }
   }
 
+  const blocked = tracks.filter((track) => track.kind === "netease" && !track.song.playable);
   const connect = () => run(async () => { setStep((await netease.status()).loggedIn ? "ready" : "login"); });
   const list = (load: () => ReturnType<typeof netease.daily>) => run(async () => {
     const songs = await load();
@@ -113,7 +114,16 @@ function Netease({ tracks }: { tracks: Track[] }) {
             <button className="button primary" type="submit" disabled={busy || !keyword.trim()}>搜索</button>
           </form>
           <button className="text-button" type="button" disabled={busy} onClick={() => void list(netease.daily)}>看看今天的推荐</button>
-          <Songs tracks={tracks} />
+          <Songs tracks={tracks.filter((track) => !blocked.includes(track))} />
+          {blocked.length > 0 && blocked.length === tracks.length && <p className="notice">这次找到的歌都不能在这里播放，换个歌名或歌手试试。</p>}
+          {blocked.length > 0 && (
+            <details>
+              <summary>还有 {blocked.length} 首不能在这里播放</summary>
+              <p className="muted">网易云的官方工具受版权限制，不是每首歌都能放，有会员也一样。可以换个版本，或用下面的“选择歌曲”播放你自己的文件。</p>
+              <Songs tracks={blocked} />
+            </details>
+          )}
+          <p className="muted">正在使用这台电脑上登录的网易云账号。换成自己的账号：在终端先执行 <code>ncm-cli logout</code>，再执行 <code>ncm-cli login</code>。</p>
         </>
       ) : <button className="button secondary" type="button" disabled={busy} onClick={() => void connect()}>{busy ? "正在连接…" : step === "start" ? "连接网易云音乐" : "重新连接"}</button>}
       <ErrorNote>{error}</ErrorNote>
@@ -128,7 +138,7 @@ function MusicDrawer() {
   return (
     <Drawer title="歌单">
       {message && <p className="notice" role="status">{message}</p>}
-      <Netease tracks={only("netease")} />
+      {hasBridge() && <Netease tracks={only("netease")} />}
       <h3>你自己的歌</h3>
       <p className="muted">选择电脑里的音频文件，文件自带的封面会成为背景。文件只在这个浏览器里打开，不会上传，关闭页面后要重新选择。</p>
       <div className="row">
