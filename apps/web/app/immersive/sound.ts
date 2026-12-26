@@ -88,9 +88,23 @@ export class Sound {
     [76, 83].forEach((note, index) => this.bell(graph, pitch(note), now + index * 0.35, graph.context.destination, 0.12));
   }
 
-  progress() {
-    if (!this.source) return 0;
-    return "url" in this.source ? this.audio.currentTime / this.audio.duration || 0 : Math.min(1, this.seconds / MELODY_SECONDS);
+  /** Seconds played and the length in seconds. The length is 0 until it is known. */
+  clock() {
+    if (!this.source) return { position: 0, duration: 0 };
+    if ("melody" in this.source) return { position: Math.min(this.seconds, MELODY_SECONDS), duration: MELODY_SECONDS };
+    const { currentTime, duration } = this.audio;
+    return { position: currentTime, duration: Number.isFinite(duration) ? duration : 0 };
+  }
+
+  seek(position: number) {
+    if (!this.source) return;
+    if ("url" in this.source) {
+      this.audio.currentTime = position;
+      return;
+    }
+    const length = 30 / this.source.melody.bpm;
+    this.step = Math.floor(position / length);
+    this.seconds = this.step * length;
   }
 
   /** Bass and overall loudness from 0 to about 1. */
