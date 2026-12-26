@@ -4,13 +4,15 @@ import re
 from typing import Literal
 from urllib.parse import quote as url_quote
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, selectinload, sessionmaker
 
 from app import embeddings, llm, planner, providers, qa, study
-from app.database import get_db
+from app.accounts import current_user
+from app.database import get_db, get_session_factory
+from app.demo import create_demo_course
 from app.embeddings import EmbeddingError
 from app.i18n import Language, every_language, t, use_language
 from app.models.course import Course
@@ -18,6 +20,7 @@ from app.models.document import Document
 from app.models.learning import (
     Assignment, BadCase, Conversation, Message, QuizAttempt, QuizQuestion, StudySet, Task,
 )
+from app.models.user import User
 
 router = APIRouter(tags=["learning"])
 
@@ -63,6 +66,16 @@ def llm_test(db: Session = Depends(get_db)) -> dict:
     return {"model": result.model, "latency_ms": result.latency_ms}
 
 
+@router.post("/demo-course", status_code=201)
+def demo_course(
+    background_tasks: BackgroundTasks,
+    user: User = Depends(current_user), db: Session = Depends(get_db),
+    session_factory: sessionmaker[Session] = Depends(get_session_factory),
+) -> dict:
+    """Load the bundled sample course, which is also what evaluations run on."""
+    return {"id": create_demo_course(db, user, session_factory, background_tasks)}
+
+
 def _task(task: Task) -> dict:
     return {"id": task.id, "course_id": task.course_id, "assignment_id": task.assignment_id,
             "title": task.title, "kind": task.kind, "minutes": task.minutes,
@@ -79,16 +92,22 @@ def _mastery(db: Session, course_id: int) -> list[planner.Mastery]:
 
 
 @router.get("/dashboard")
-def dashboard(today: date | None = None, db: Session = Depends(get_db)) -> dict:
-    """What needs attention now, across courses. ``today`` is the student's local date."""
+def dashboard(
+    today: date | None = None, user: User = Depends(current_user), db: Session = Depends(get_db),
+) -> dict:
+    """What needs attention now, across the user's courses. ``today`` is the student's local date."""
     today = today or date.today()
-    courses = db.scalars(select(Course).order_by(Course.id)).all()
-    tasks = db.scalars(select(Task).order_by(Task.scheduled_date, Task.id)).all()
+    courses = db.scalars(select(Course).where(Course.user_id == user.id).order_by(Course.id)).all()
+    own_courses = [course.id for course in courses]
+    tasks = db.scalars(select(Task).where(Task.course_id.in_(own_courses)).order_by(Task.scheduled_date, Task.id)).all()
     documents = dict(db.execute(
-        select(Document.course_id, func.count()).group_by(Document.course_id)).all())
+        select(Document.course_id, func.count())
+        .where(Document.course_id.in_(own_courses)).group_by(Document.course_id)).all())
     assignments = db.scalars(
-        select(Assignment).where(Assignment.due_date >= today).order_by(Assignment.due_date).limit(5)).all()
-    recent = db.scalars(select(Conversation).order_by(Conversation.id.desc()).limit(4)).all()
+        select(Assignment).where(Assignment.course_id.in_(own_courses), Assignment.due_date >= today)
+        .order_by(Assignment.due_date).limit(5)).all()
+    recent = db.scalars(select(Conversation).where(Conversation.course_id.in_(own_courses))
+                        .order_by(Conversation.id.desc()).limit(4)).all()
     weak = []
     cards = []
     for course in courses:
@@ -186,14 +205,20 @@ def delete_conversation(conversation_id: int, db: Session = Depends(get_db)) -> 
 
 
 @router.post("/messages/{message_id}/feedback")
-def give_feedback(message_id: int, payload: FeedbackRequest, db: Session = Depends(get_db)) -> dict:
-    """Store the rating; a thumbs-down also opens a bad case for the product owner."""
+def give_feedback(
+    message_id: int, payload: FeedbackRequest,
+    user: User = Depends(current_user), db: Session = Depends(get_db),
+) -> dict:
+    """Store the rating. The owner's own thumbs-down also opens a bad case.
+
+    Bad cases quote the question and the answer, so other students' are not copied there.
+    """
     message = _get(db, Message, message_id)
     if message.role != "assistant":
         raise HTTPException(status_code=409, detail=t("只能评价 AI 的回答"))
     message.feedback, message.feedback_reason = payload.value, payload.reason
     case = db.scalar(select(BadCase).where(BadCase.message_id == message_id))
-    if payload.value == -1:
+    if payload.value == -1 and user.is_admin:
         messages = message.conversation.messages
         question = next((m.content for m in reversed(messages) if m.role == "user" and m.id < message.id), "")
         if case is None:

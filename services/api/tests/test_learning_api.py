@@ -14,7 +14,7 @@ GRAIN = "The grain states exactly what one row of the fact table represents"
 
 
 @pytest.fixture()
-def client(sqlite_factory, tmp_path, monkeypatch):
+def client(sqlite_factory, tmp_path, monkeypatch, sign_in):
     monkeypatch.setattr(storage, "STORAGE_DIR", tmp_path)
     monkeypatch.setattr(embeddings, "embed_text", lambda text, config=None: [1.0] + [0.0] * 1535)
     for name in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "LLM_INPUT_PRICE", "LLM_OUTPUT_PRICE", "LLM_EXTRA_BODY"):
@@ -33,7 +33,7 @@ def client(sqlite_factory, tmp_path, monkeypatch):
     monkeypatch.setattr(qa, "retrieve", fake_retrieve)
     app.dependency_overrides[get_db] = session
     app.dependency_overrides[get_session_factory] = lambda: sqlite_factory
-    yield TestClient(app)
+    yield sign_in(TestClient(app))
     app.dependency_overrides.clear()
 
 

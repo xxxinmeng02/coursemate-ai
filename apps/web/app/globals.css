@@ -93,6 +93,22 @@ input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(-
 .environment-pill:hover { color: #fff; }
 .live-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
 .topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+.account-menu { position: relative; }
+.account-menu summary { list-style: none; cursor: pointer; }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-card {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 6; width: max-content; max-width: min(300px, 80vw); padding: 16px; display: grid; gap: 12px;
+  background: rgba(var(--tint), .94); border: 1px solid var(--border); border-radius: 16px;
+}
+.account-card p { margin: 0; overflow-wrap: anywhere; }
+
+/* Sign in and register */
+.entrance { min-height: calc(100dvh - var(--bar) - 40px); display: grid; place-items: center; padding: 24px var(--side); }
+.entrance .panel { width: min(420px, 100%); }
+.entrance-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.entrance .field { flex: none; }
+.entrance h1 { margin-bottom: 4px; font-size: 28px; }
+.entrance p { margin: 0; }
 
 /* Buttons */
 .button {
@@ -457,15 +473,17 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: rgba(255, 255, 255, .
 .focus > .row, .focus > .segmented, .focus-task { transition: opacity .6s; }
 [data-idle] .topbar, [data-idle] .music-bar, [data-idle] .web-player, [data-idle] .focus > .row, [data-idle] .focus > .segmented, [data-idle] .focus-task { opacity: 0; }
 
-@media (max-width: 1080px) {
-  .switch span, .environment-pill { display: none; }
-  .topnav-link { padding: 6px 11px; }
-  .topbar .button { padding: 0 14px; }
-}
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
+  .environment-pill { display: none; }
   .topbar { flex-wrap: wrap; }
   .topnav { order: 3; width: 100%; overflow-x: auto; }
   .topnav-link { flex: 1 0 auto; padding: 6px 10px; text-align: center; }
+  .topbar .button { padding: 0 14px; }
+}
+@media (max-width: 1080px) {
+  .switch span { display: none; }
+}
+@media (max-width: 900px) {
   .split, .home-hero, .home-ring { grid-template-columns: minmax(0, 1fr); }
   .provider-grid { grid-template-columns: minmax(0, 1fr); }
   .home-hero .hero { min-height: 0; padding-top: 5vh; }

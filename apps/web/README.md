@@ -88,6 +88,6 @@ npm run test:e2e
 The pretest builds with Webpack. Playwright then starts the web app and an
 isolated in-memory API fixture, runs a separate headless Chromium, and stops the
 test services. No real embedding requests or production database writes occur.
-The 25 cases cover retrieval results, errors, retries, cancellation, responsive
+The browser tests cover retrieval results, errors, retries, cancellation, responsive
 layouts, both languages, and the scenes, music and focus timer. See the [UI QA report](../../docs/RETRIEVAL_UI_QA.md) for screenshots and
 the distinction between UI testing and real retrieval quality.

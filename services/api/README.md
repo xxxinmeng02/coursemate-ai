@@ -50,6 +50,17 @@ On Windows PowerShell, activate the environment with:
 
 The API runs at <http://localhost:8000>. Swagger documentation is available at <http://localhost:8000/docs>.
 
+## Accounts
+
+Everything except `/`, `/health` and `/auth/*` needs a signed-in user (`app/accounts.py`).
+`own_data_only` runs before every student-facing endpoint and answers 404 when an id in
+the address belongs to someone else. New endpoints get this check from `app/main.py`; ids
+sent in a request body, and lists across courses, must still be filtered by the endpoint.
+`tests/test_accounts.py` tries every route as a visitor and as another student.
+
+The first registered account becomes the admin and takes over courses without an owner.
+Reset a password with `python -m app.accounts EMAIL`.
+
 ## Course API
 
 | Method | Path                 | Description                                                    |
