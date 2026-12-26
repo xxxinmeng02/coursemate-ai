@@ -57,8 +57,13 @@ The API runs at <http://localhost:8000>. Swagger documentation is available at <
 | POST   | `/courses`           | Create a course (`name`); duplicates get a numeric suffix.     |
 | GET    | `/courses`           | List courses.                                                  |
 | GET    | `/courses/{id}`      | Course detail including documents and their processing status. |
-| DELETE | `/courses/{id}`      | Delete a course (its documents are removed via cascade).       |
-| POST   | `/courses/{id}/documents` | Upload one PDF (maximum 10 MiB).                         |
+| DELETE | `/courses/{id}`      | Delete a course with its documents, and files no other course uses. |
+| POST   | `/courses/{id}/documents` | Upload a PDF, PPTX, TXT, MD, SRT or VTT file (max 10 MiB). |
+
+Q&A, assignments, revision, quizzes, tasks and planning live in
+`app/routers/learning.py`; evaluation runs, bad cases and usage in
+`app/routers/admin.py`. Swagger lists every endpoint. Model settings are
+explained in `.env.example`.
 
 The response schemas are defined in `app/schemas/course.py`, and the routes
 live in `app/routers/courses.py`.
@@ -75,8 +80,8 @@ python -m pytest
 The PDF processor uses one transaction to lock the Content, prepare text,
 and replace its canonical chunks. Failed refreshes preserve existing ready
 data. It must run in a dedicated database session; request-scoped sessions
-must not be passed to background work. Upload does not automatically trigger
-processing yet. See [the reliability engineering report](../../docs/VER2_PROCESSING_RELIABILITY.md)
+must not be passed to background work. Uploads are processed
+automatically in the background. See [the reliability engineering report](../../docs/VER2_PROCESSING_RELIABILITY.md)
 for transaction boundaries, retry semantics, and the upload integration plan.
 
 Four focused PostgreSQL checks are optional. They create and remove a unique
