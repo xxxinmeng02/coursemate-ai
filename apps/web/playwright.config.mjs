@@ -26,6 +26,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     browserName: "chromium",
+    // The course cards turn slowly by themselves; keep them still so a click always lands.
+    contextOptions: { reducedMotion: "reduce" },
     headless: true,
     viewport: { width: 1280, height: 900 },
     trace: "retain-on-failure",

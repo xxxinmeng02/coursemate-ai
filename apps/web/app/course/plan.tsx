@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatDay, localToday, send, useAction, useGet, type Course, type Task } from "../api";
+import { dimStar, lightStar } from "../immersive/store";
 import { Empty, ErrorNote, Loading } from "../ui";
 
 type Entry = { title: string; kind: Task["kind"]; minutes: number; scheduled_date: string; reason: string | null; task_id: number | null };
@@ -9,9 +10,21 @@ type Proposal = { entries: Entry[]; dropped: { title: string; minutes: number; r
 
 export function TaskRow({ task, onChange, note }: { task: Task; onChange: () => void; note?: string }) {
   const action = useAction();
+
+  /** Each finished task becomes a star in the background. */
+  function mark(box: HTMLInputElement) {
+    const done = box.checked;
+    void action.run("done", async () => {
+      await send("PATCH", `/tasks/${task.id}`, { done });
+      if (done) lightStar(box);
+      else dimStar();
+      onChange();
+    });
+  }
+
   return (
     <div className="task-row">
-      <label><input type="checkbox" checked={task.done} disabled={Boolean(action.busy)} onChange={(event) => void action.run("done", async () => { await send("PATCH", `/tasks/${task.id}`, { done: event.target.checked }); onChange(); })} />
+      <label><input type="checkbox" checked={task.done} disabled={Boolean(action.busy)} onChange={(event) => mark(event.target)} />
         <span><span className={task.done ? "done" : ""}>{task.title}</span><small>{[`${task.minutes} 分钟`, note, task.reason].filter(Boolean).join(" · ")}</small></span></label>
       <button className="text-button danger-text" type="button" aria-label={`删除任务 ${task.title}`} onClick={() => void action.run("delete", async () => { await send("DELETE", `/tasks/${task.id}`); onChange(); })}>删除</button>
       <ErrorNote>{action.error}</ErrorNote>
