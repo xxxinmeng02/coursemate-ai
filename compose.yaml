@@ -21,7 +21,7 @@ services:
     build:
       context: services/api
       args:
-        LOCAL_EMBEDDINGS: ${LOCAL_EMBEDDINGS:-}
+        LOCAL_EMBEDDINGS: ${LOCAL_EMBEDDINGS-1}  # Empty: smaller image, needs a cloud embedding key.
     env_file:
       - path: services/api/.env
         required: false
@@ -29,6 +29,7 @@ services:
       DATABASE_URL: postgresql+psycopg://coursemate:coursemate_local@postgres:5432/ai_course
     volumes:
       - coursemate_files:/srv/storage
+      - coursemate_models:/srv/models
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -45,3 +46,4 @@ services:
 volumes:
   coursemate_db:
   coursemate_files:
+  coursemate_models:

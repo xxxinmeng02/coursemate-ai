@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { daysUntil, formatDay, send, useAction, useGet, type Citation, type Course } from "../api";
-import { DocumentSelect, Empty, ErrorNote, Loading, readyDocuments, Source } from "../ui";
+import { DocumentSelect, Empty, ErrorNote, Loading, ModelNotice, readyDocuments, Source } from "../ui";
 
 type Assignment = {
   id: number; title: string; due_date: string | null; confirmed: boolean;
@@ -57,6 +57,7 @@ export default function Assignments({ course }: { course: Course }) {
       <section className="panel">
         <h2>拆解作业要求</h2>
         <p className="muted">找出要求、评分标准和截止日期，再拆成步骤。它帮你看懂题目，不会替你写作业。</p>
+        <ModelNotice>拆解作业需要先连接你自己的大模型。</ModelNotice>
         {documents.length === 0 ? <Empty title="还没有可用的资料">先在“资料”里上传作业要求。</Empty> : (
           <div className="form-row">
             <DocumentSelect id="assignment-document" label="作业要求文件" documents={course.documents} prefer={["assignment"]} value={documentId} onChange={setChosen} />

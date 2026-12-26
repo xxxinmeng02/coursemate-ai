@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ApiError, request } from "./course-api";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { ApiError, onConnectionChange, parseConnection, request, savedConnection } from "./course-api";
 
 export type DocumentKind = "lecture" | "assignment" | "exam" | "notes";
 export type ProcessingState = "processing" | "indexed" | "not_indexed" | "failed";
@@ -66,6 +66,19 @@ export function useGet<T>(path: string) {
   const reload = useCallback(() => setVersion((value) => value + 1), []);
   const current = state.path === path ? state : { path };
   return { data: current.data, error: current.error, status: current.status, reload };
+}
+
+/** The user's own model, or null. Also null while rendering on the server. */
+export function useConnection() {
+  const raw = useSyncExternalStore(onConnectionChange, savedConnection, () => null);
+  return useMemo(() => parseConnection(raw), [raw]);
+}
+
+/** The model that will answer: the user's own first, then one set up on the server. */
+export function useModel() {
+  const connection = useConnection();
+  const { data } = useGet<Status>("/status");
+  return { model: connection?.model ?? data?.llm ?? null, loading: !connection && !data };
 }
 
 /** Run one user action at a time and keep its error next to the control. */
