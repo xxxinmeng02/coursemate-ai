@@ -4,8 +4,11 @@ import Link from "next/link";
 import { Fragment, ReactNode, useEffect, useRef } from "react";
 import { pageLabel, useModel, type Citation, type CourseDocument } from "./api";
 import { BookIcon, CloseIcon } from "./icons";
+import { openDrawer, setBare } from "./immersive/store";
 
-export function Shell({ active, children }: { active: "home" | "models" | "admin"; children: ReactNode }) {
+const NAV = [["home", "/", "学习工作台"], ["focus", "/focus", "专注"], ["models", "/models", "连接大模型"], ["admin", "/admin", "评测后台"]] as const;
+
+export function Shell({ active, children }: { active: "home" | "focus" | "models" | "admin"; children: ReactNode }) {
   const { model, loading } = useModel();
   return (
     <div className="app-page">
@@ -14,11 +17,13 @@ export function Shell({ active, children }: { active: "home" | "models" | "admin
           <span className="brand-mark"><BookIcon width={21} height={21} /></span><span>CourseMate AI</span>
         </Link>
         <nav className="topnav" aria-label="主导航">
-          <Link className={`topnav-link ${active === "home" ? "active" : ""}`} href="/">学习工作台</Link>
-          <Link className={`topnav-link ${active === "models" ? "active" : ""}`} href="/models">连接大模型</Link>
-          <Link className={`topnav-link ${active === "admin" ? "active" : ""}`} href="/admin">评测后台</Link>
+          {NAV.map(([key, href, label]) => <Link className="topnav-link" key={key} href={href} aria-current={active === key ? "page" : undefined}>{label}</Link>)}
         </nav>
         {!loading && <Link className="environment-pill" href="/models">{model ? <><span className="live-dot" />{model}</> : "未连接大模型"}</Link>}
+        <div className="topbar-actions">
+          <button className="button secondary" type="button" onClick={() => openDrawer("scenes")}>布景</button>
+          <button className="button secondary scenery-only" type="button" onClick={() => setBare(true)}>只看风景</button>
+        </div>
       </header>
       {children}
     </div>

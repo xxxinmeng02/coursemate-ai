@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { useGet, type Course } from "../api";
+import { daysUntil, useGet, type Course } from "../api";
 import { BackIcon } from "../icons";
 import { ErrorNote, Loading, Shell } from "../ui";
 import Ask from "./ask";
@@ -31,20 +31,25 @@ export default function Workspace({ courseId, tab, conversation }: { courseId: n
         {error && <div className="stack"><ErrorNote>{status === 404 ? "这门课不存在，可能已经删除。" : error}</ErrorNote>
           {status !== 404 && <button className="button secondary" type="button" onClick={reload}>重试</button>}</div>}
         {course && (
-          <>
-            <h1 className="course-title">{course.name}</h1>
-            <nav className="tabs" aria-label="课程功能">
-              {(Object.keys(TABS) as Tab[]).map((key) => (
-                <Link key={key} href={`/courses/${courseId}?tab=${key}`} aria-current={key === tab ? "page" : undefined}>{TABS[key]}</Link>
-              ))}
-            </nav>
-            {tab === "materials" && <Materials course={course} reload={reload} />}
-            {tab === "ask" && <Ask key={conversation ?? "new"} course={course} initial={conversation} />}
-            {tab === "assignments" && <Assignments course={course} />}
-            {tab === "review" && <Review course={course} />}
-            {tab === "practice" && <Practice course={course} />}
-            {tab === "plan" && <Plan course={course} reload={reload} />}
-          </>
+          <div className="course-layout">
+            <aside className="course-rail glass">
+              <h1 className="course-title">{course.name}</h1>
+              {course.exam_date && daysUntil(course.exam_date) >= 0 && <p className="course-exam">{daysUntil(course.exam_date) ? `考试还有 ${daysUntil(course.exam_date)} 天` : "今天考试"}</p>}
+              <nav className="rail-links" aria-label="课程功能">
+                {(Object.keys(TABS) as Tab[]).map((key) => (
+                  <Link key={key} href={`/courses/${courseId}?tab=${key}`} aria-current={key === tab ? "page" : undefined}>{TABS[key]}</Link>
+                ))}
+              </nav>
+            </aside>
+            <div className="course-body">
+              {tab === "materials" && <Materials course={course} reload={reload} />}
+              {tab === "ask" && <Ask key={conversation ?? "new"} course={course} initial={conversation} />}
+              {tab === "assignments" && <Assignments course={course} />}
+              {tab === "review" && <Review course={course} />}
+              {tab === "practice" && <Practice course={course} />}
+              {tab === "plan" && <Plan course={course} reload={reload} />}
+            </div>
+          </div>
         )}
       </main>
     </Shell>
