@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { drawCover, squareCover } from "./covers";
+import { isShortLink, readLink, type NeteaseLink } from "./links";
 import { BridgeOffline, coverUrl, netease, type NeteaseSong } from "./netease";
 import { EFFECTS, LAYOUTS, SCENES, type EffectId, type LayoutId, type SceneId } from "./scenes";
 import { MELODIES, Sound, type Melody } from "./sound";
@@ -20,6 +21,8 @@ export type Track = { id: string; title: string; artist: string } & (
   | { kind: "melody"; melody: Melody }
   | { kind: "file"; url: string }
   | { kind: "netease"; song: NeteaseSong }
+  /** Played by NetEase's own web player, which tells the page nothing about how far it is. */
+  | { kind: "web"; link: NeteaseLink }
 );
 export type Timer = { minutes: number; left: number; running: boolean; rounds: number };
 type State = {
@@ -140,14 +143,16 @@ function player() {
 export const currentTrack = ({ tracks, current }: State) => tracks.find((track) => track.id === current) ?? tracks[0];
 
 /** Only the sample melodies have names of ours to translate; a real song keeps its own. */
-export const trackTitle = (track: Track, t: Translate) => track.kind === "melody" ? t(track.title) : track.title;
-export const trackArtist = (track: Track, t: Translate) => track.kind === "melody" ? t(track.artist) : track.artist || t("本地歌曲");
+const WEB_TITLES = { song: "网易云歌曲", album: "网易云专辑", playlist: "网易云歌单" };
+export const trackTitle = (track: Track, t: Translate) => track.kind === "melody" ? t(track.title) : track.kind === "web" ? track.title || t(WEB_TITLES[track.link.type]) : track.title;
+export const trackArtist = (track: Track, t: Translate) => track.kind === "melody" ? t(track.artist) : track.kind === "web" ? t("在网易云播放器里点播放") : track.artist || t("本地歌曲");
 
 export async function play() {
   const track = currentTrack(state);
   const mine = ++request;
   try {
     set({ playing: true, message: "" });
+    if (track.kind === "web") return sound?.stop();
     if (track.kind === "netease") {
       sound?.stop();
       if (loaded === track.id) {
@@ -227,6 +232,21 @@ export async function addFiles(files: File[]) {
   set({ tracks: [...added, ...state.tracks] });
   await choose(added[0].id);
   if (!state.message) set({ message: translate(withoutCover ? "已加入 {n} 首。其中 {bare} 首没有自带封面，先用了示例封面，可以自己换。" : "已加入 {n} 首。", { n: added.length, bare: withoutCover }) });
+}
+
+/** Open a link in NetEase's web player. Returns what is wrong with it, or nothing. */
+export function openLink(text: string) {
+  const link = readLink(text);
+  if (!link) return isShortLink(text) ? "这是短链接。请在浏览器里打开它，再复制地址栏里的链接。" : "没有认出这个链接。请粘贴网易云的歌曲、专辑或歌单链接。";
+  const id = `web-${link.type}-${link.id}`;
+  if (!state.tracks.some((track) => track.id === id)) set({ tracks: [{ id, title: "", artist: "", kind: "web", link }, ...state.tracks] });
+  void choose(id);
+}
+
+/** Close NetEase's web player, which also stops its sound. */
+export function closeLink() {
+  request++;
+  set({ playing: false, current: SAMPLES[0].id });
 }
 
 /** Replace the NetEase songs in the list, keeping the one that is playing. */
@@ -315,7 +335,7 @@ export function clock() {
 export function levels(seconds: number): [number, number] {
   if (!state.playing) return [0, 0];
   // The page cannot hear NetEase songs, so the background breathes slowly instead of following the beat.
-  if (currentTrack(state).kind === "netease") return [0.14 + 0.1 * Math.sin(seconds * 2.4), 0.3 + 0.12 * Math.sin(seconds * 0.9)];
+  if (["netease", "web"].includes(currentTrack(state).kind)) return [0.14 + 0.1 * Math.sin(seconds * 2.4), 0.3 + 0.12 * Math.sin(seconds * 0.9)];
   return sound?.levels() ?? [0, 0];
 }
 
@@ -335,10 +355,13 @@ export function coverOf(track: Track): Promise<HTMLCanvasElement> {
 async function makeCover(track: Track) {
   if (track.kind === "melody") return drawCover(track.melody.cover);
   const spare = MELODIES[[...track.id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % MELODIES.length].cover;
-  if (track.kind === "file" || !track.song.cover) return drawCover(spare);
+  if (track.kind === "file" || (track.kind === "netease" && !track.song.cover)) return drawCover(spare);
   try {
-    const response = await fetch(coverUrl(track.song.cover, 800));
+    const response = await fetch(track.kind === "web" ? `/netease-cover?type=${track.link.type}&id=${track.link.id}` : coverUrl(track.song.cover!, 800));
+    if (track.kind === "web" && response.status === 404) return drawCover(spare);
     if (!response.ok) throw new Error(String(response.status));
+    const title = track.kind === "web" && decodeURIComponent(response.headers.get("X-Title") ?? "");
+    if (title) set({ tracks: state.tracks.map((item) => item.id === track.id ? { ...item, title } : item) });
     return await squareCover(await response.blob());
   } catch {
     covers.delete(track.id); // Try again next time.
