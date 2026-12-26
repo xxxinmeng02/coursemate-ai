@@ -27,7 +27,7 @@ export function MusicBar() {
         <button className="music-play" type="button" aria-label={playing ? "暂停" : "播放"} onClick={() => void toggle()}>{playing ? <PauseIcon /> : <PlayIcon />}</button>
         <button type="button" aria-label="下一首" onClick={() => void skip(1)}><NextIcon /></button>
       </div>
-      {track.kind === "netease" ? <span className="music-source">正在通过网易云音乐播放</span> : <Progress />}
+      <Progress />
       <label className="switch"><input type="checkbox" checked={follow} onChange={(event) => change({ follow: event.target.checked })} /><i /><span>背景跟随专辑封面</span></label>
       <button className="button secondary" type="button" onClick={() => openDrawer("music")}>歌单</button>
     </section>
