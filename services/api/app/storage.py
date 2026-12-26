@@ -9,6 +9,8 @@ from tempfile import NamedTemporaryFile
 
 from fastapi import UploadFile
 
+from app.i18n import t
+
 STORAGE_DIR = Path(os.getenv("STORAGE_DIR", "").strip() or Path(__file__).resolve().parents[1] / "storage")
 STORAGE_KEY_PREFIX = "storage"
 MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024
@@ -69,7 +71,7 @@ def _validated_extension(filename: str, content_type: str) -> str:
         content_type.startswith("text/") or content_type in {*GENERIC_TYPES, "application/x-subrip"}
     ):
         return extension
-    raise InvalidPdfError("Only PDF files are accepted, plus PPTX, TXT, MD, SRT and VTT")
+    raise InvalidPdfError(t("只支持 PDF、PPTX、TXT、MD、SRT 和 VTT 文件"))
 
 
 async def stage_pdf_upload(upload: UploadFile) -> StagedUpload:
@@ -102,7 +104,7 @@ async def stage_pdf_upload(upload: UploadFile) -> StagedUpload:
                 total_size += len(chunk)
                 if total_size > MAX_DOCUMENT_SIZE_BYTES:
                     raise DocumentTooLargeError(
-                        f"Document exceeds the {MAX_DOCUMENT_SIZE_BYTES} byte limit"
+                        t("文件超过 {limit} MB 的上限", limit=MAX_DOCUMENT_SIZE_BYTES // 1024 // 1024)
                     )
 
                 if len(signature_bytes) < len(PDF_SIGNATURE):
@@ -113,11 +115,11 @@ async def stage_pdf_upload(upload: UploadFile) -> StagedUpload:
                 temporary_file.write(chunk)
 
             if extension == "pdf" and not bytes(signature_bytes).startswith(PDF_SIGNATURE):
-                raise InvalidPdfError("File does not have a valid PDF signature")
+                raise InvalidPdfError(t("这个文件不是有效的 PDF"))
             if extension == "pptx" and not bytes(signature_bytes).startswith(b"PK"):
-                raise InvalidPdfError("File is not a valid PPTX")
+                raise InvalidPdfError(t("这个文件不是有效的 PPTX"))
             if total_size == 0:
-                raise InvalidPdfError("File is empty")
+                raise InvalidPdfError(t("文件是空的"))
 
         return StagedUpload(temporary_path, digest.hexdigest(), extension)
     except Exception:

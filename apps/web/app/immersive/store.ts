@@ -6,6 +6,8 @@ import { BridgeOffline, coverUrl, netease, type NeteaseSong } from "./netease";
 import { EFFECTS, LAYOUTS, SCENES, type EffectId, type LayoutId, type SceneId } from "./scenes";
 import { MELODIES, Sound, type Melody } from "./sound";
 import { readTags } from "./tags";
+import { translate } from "../i18n";
+import type { Translate } from "../translate";
 
 export type Settings = {
   scene: SceneId; effect: EffectId; layout: LayoutId;
@@ -137,6 +139,10 @@ function player() {
 
 export const currentTrack = ({ tracks, current }: State) => tracks.find((track) => track.id === current) ?? tracks[0];
 
+/** Only the sample melodies have names of ours to translate; a real song keeps its own. */
+export const trackTitle = (track: Track, t: Translate) => track.kind === "melody" ? t(track.title) : track.title;
+export const trackArtist = (track: Track, t: Translate) => track.kind === "melody" ? t(track.artist) : track.artist || t("本地歌曲");
+
 export async function play() {
   const track = currentTrack(state);
   const mine = ++request;
@@ -166,7 +172,7 @@ export async function play() {
     if (mine !== request) return; // The student already chose something else.
     set({
       playing: false,
-      message: track.kind === "netease" && reason instanceof Error ? reason.message : "这个文件放不出来，换一个试试。",
+      message: track.kind === "netease" && reason instanceof Error ? reason.message : translate("这个文件放不出来，换一个试试。"),
     });
   }
 }
@@ -215,12 +221,12 @@ export async function addFiles(files: File[]) {
     const cover = tags.cover && await squareCover(tags.cover).catch(() => null);
     if (cover) covers.set(id, Promise.resolve(cover));
     else withoutCover++;
-    added.push({ id, title: tags.title || file.name.replace(/\.\w+$/, ""), artist: tags.artist || "本地歌曲", kind: "file", url: URL.createObjectURL(file) });
+    added.push({ id, title: tags.title || file.name.replace(/\.\w+$/, ""), artist: tags.artist ?? "", kind: "file", url: URL.createObjectURL(file) });
   }
   if (!added.length) return;
   set({ tracks: [...added, ...state.tracks] });
   await choose(added[0].id);
-  if (!state.message) set({ message: `已加入 ${added.length} 首。${withoutCover ? `其中 ${withoutCover} 首没有自带封面，先用了示例封面，可以自己换。` : ""}` });
+  if (!state.message) set({ message: translate(withoutCover ? "已加入 {n} 首。其中 {bare} 首没有自带封面，先用了示例封面，可以自己换。" : "已加入 {n} 首。", { n: added.length, bare: withoutCover }) });
 }
 
 /** Replace the NetEase songs in the list, keeping the one that is playing. */
@@ -344,10 +350,10 @@ export async function replaceCover(picture: File) {
   try {
     covers.set(state.current, Promise.resolve(await squareCover(picture)));
     change({ follow: true });
-    set({ message: "封面已更换。" });
+    set({ message: translate("封面已更换。") });
     coverListeners.forEach((listener) => listener());
   } catch {
-    set({ message: "这张图片打不开，换一张 JPG 或 PNG。" });
+    set({ message: translate("这张图片打不开，换一张 JPG 或 PNG。") });
   }
 }
 

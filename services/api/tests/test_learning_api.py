@@ -194,6 +194,30 @@ def test_study_set_exports_markdown_with_sources(client, course, model):
     assert "grain \\| row" in export.text
 
 
+def test_an_english_student_gets_english_notes_plans_and_exports(client, course, model):
+    course_id, documents = course
+    english = {"Accept-Language": "en"}
+    assert client.post("/demo-course", headers=english).json()["id"] == course_id  # Not a second copy.
+    model.replies.append({
+        "summary": "Dimensional modelling", "sections": [{"title": "Grain", "points": [{"text": "Declare it first", "source": 2, "quote": GRAIN}]}],
+        "flashcards": [{"front": "Why?", "back": "Because.", "source": 2, "quote": GRAIN}], "glossary": []})
+    row = client.post(f"/courses/{course_id}/study-sets", headers=english,
+                      json={"document_id": documents["Lecture 2 - Dimensional Modelling.pdf"]}).json()
+    assert model.requests[0]["messages"][1]["content"].endswith("Output language: English")
+    assert row["title"] == "Lecture 2 - Dimensional Modelling.pdf revision notes"
+    export = client.get(f"/study-sets/{row['id']}/export?language=en").text
+    assert "Declare it first (Lecture 2 - Dimensional Modelling.pdf · 2)" in export and "**Q: Why?**" in export
+
+    # A lecture reviewed under the Chinese plan is not planned again after switching to English.
+    preview = f"/courses/{course_id}/plan/preview?today=2027-03-10"
+    review = next(e for e in client.post(preview).json()["entries"] if e["title"].startswith("复习："))
+    [task] = client.post(f"/courses/{course_id}/plan/confirm", json={"entries": [review]}).json()
+    client.patch(f"/tasks/{task['id']}", json={"done": True})
+    titles = {e["title"] for e in client.post(preview, headers=english).json()["entries"]}
+    assert review["title"].replace("复习：", "Review: ") not in titles
+    assert any(title.startswith("Review: ") for title in titles)
+
+
 def test_generated_evaluation_scores_cases_and_feeds_bad_cases(client, course, model, monkeypatch):
     from app import evaluation
     full = evaluation.load_dataset()

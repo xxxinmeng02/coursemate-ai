@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { pageTitle } from "../server-language";
 import ModelList from "./list";
 
-export const metadata: Metadata = { title: "连接大模型" };
+export const generateMetadata = () => pageTitle("连接大模型");
 
 export default function ModelsPage() {
   return <ModelList />;

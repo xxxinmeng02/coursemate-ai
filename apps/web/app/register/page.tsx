@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { AccountForm } from "../account-form";
+import { pageTitle } from "../server-language";
 
-export const metadata: Metadata = { title: "注册" };
+export const generateMetadata = () => pageTitle("注册");
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const { next } = await searchParams;

@@ -6,6 +6,8 @@ million tokens, checked on CHECKED_ON; they only feed cost estimates.
 """
 from dataclasses import dataclass, field
 
+from app.i18n import t
+
 CHECKED_ON = "2026-12-26"
 CNY_PER_USD = 7.0  # Rough planning rate, so that every estimate is in one currency.
 
@@ -76,7 +78,7 @@ PROVIDERS: dict[str, Provider] = {
 
 def describe() -> dict:
     return {"checked_on": CHECKED_ON, "providers": {
-        key: [{"id": model.id, "note": model.note,
+        key: [{"id": model.id, "note": t(model.note),
                "input_price": provider.price_in_cny(model.id)[0],
                "output_price": provider.price_in_cny(model.id)[1]} for model in provider.models]
         for key, provider in PROVIDERS.items()}}

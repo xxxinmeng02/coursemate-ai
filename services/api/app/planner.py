@@ -7,6 +7,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from app.i18n import current_language, t
+
 WEAK_BELOW = 0.6
 MIN_ATTEMPTS = 2
 MAX_DAYS = 120
@@ -46,6 +48,11 @@ class Item:
     priority: int
     task_id: int | None = None
     not_before: date | None = None
+    lecture: str | None = None
+
+
+def _day(day: date) -> str:
+    return f"{day:%m-%d}" if current_language() == "zh" else f"{day.day} {day:%b}"
 
 
 def build_items(
@@ -60,20 +67,23 @@ def build_items(
         deadline = min(max(due - timedelta(days=1), today), horizon) if due else last_study_day
         items.append(Item(
             task["title"], task["kind"], task["minutes"],
-            f"{due:%m-%d} 截止，留出一天余量" if due else "你自己添加的任务",
+            t("{date} 截止，留出一天余量", date=_day(due)) if due else t("你自己添加的任务"),
             # Work due after the exam can wait until weak topics are covered.
             deadline, 0 if due and due <= horizon else 2, task["id"]))
     for topic in mastery:
         if topic.level != "weak":
             continue
-        why = f"「{topic.topic}」正确率 {topic.accuracy:.0%}（{topic.attempts} 次作答）"
-        items.append(Item(f"重学薄弱点：{topic.topic}", "review", 30, why, last_study_day, 1))
-        items.append(Item(f"再练一组：{topic.topic}", "practice", 20, why + "，隔两天再测一次",
-                          last_study_day, 1, not_before=min(today + timedelta(days=2), last_study_day)))
+        why = t("「{topic}」正确率 {accuracy}（{attempts} 次作答）",
+                topic=topic.topic, accuracy=f"{topic.accuracy:.0%}", attempts=topic.attempts)
+        items.append(Item(t("重学薄弱点：{topic}", topic=topic.topic), "review", 30, why, last_study_day, 1))
+        items.append(Item(t("再练一组：{topic}", topic=topic.topic), "practice", 20,
+                          t("{why}，隔两天再测一次", why=why), last_study_day, 1,
+                          not_before=min(today + timedelta(days=2), last_study_day)))
     for name in lectures:
-        items.append(Item(f"复习：{name}", "review", 40, "按资料顺序过一遍重点", last_study_day, 3))
+        items.append(Item(t("复习：{name}", name=name), "review", 40, t("按资料顺序过一遍重点"),
+                          last_study_day, 3, lecture=name))
     if exam_date and exam_date > today:
-        items.append(Item("考前总复习：错题和知识卡片", "review", 45, "考试前一天只复习，不学新内容",
+        items.append(Item(t("考前总复习：错题和知识卡片"), "review", 45, t("考试前一天只复习，不学新内容"),
                           last_study_day, 4, not_before=last_study_day))
     return items
 
@@ -110,11 +120,12 @@ def schedule(items: list[Item], *, today: date, daily_minutes: int) -> tuple[lis
                  or _place(item, used, today, daily_minutes, True))
         if not parts:
             dropped.append({"title": item.title, "minutes": item.minutes, "task_id": item.task_id,
-                            "reason": f"{item.deadline:%m-%d} 前没有足够时间"})
+                            "reason": t("{date} 前没有足够时间", date=_day(item.deadline))})
         for index, (day, minutes) in enumerate(parts, start=1):
             used[day] += minutes
-            suffix = f"（{index}/{len(parts)}）" if len(parts) > 1 else ""
-            placed.append({"title": item.title + suffix, "kind": item.kind, "minutes": minutes,
+            title = (t("{title}（{part}/{parts}）", title=item.title, part=index, parts=len(parts))
+                     if len(parts) > 1 else item.title)
+            placed.append({"title": title, "kind": item.kind, "minutes": minutes,
                            "scheduled_date": day, "reason": item.reason, "task_id": item.task_id})
     placed.sort(key=lambda entry: entry["scheduled_date"])
     return placed, dropped

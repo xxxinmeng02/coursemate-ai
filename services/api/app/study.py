@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app import llm, prompting
 from app.evidence import Source, document_sources, render_sources, verify
+from app.i18n import current_language, t
 from app.models.document import Document
 
 
@@ -65,7 +66,7 @@ class Flashcard(Quoted):
 
 class Term(BaseModel):
     en: str
-    zh: str
+    zh: str = ""
     explanation: str = ""
 
 
@@ -105,14 +106,18 @@ class NoTextError(RuntimeError):
 
 def _load(document: Document) -> tuple[list[Source], dict]:
     if document.content.status != "ready":
-        raise NoTextError("资料还没有解析完成")
+        raise NoTextError(t("资料还没有解析完成"))
     try:
         sources, total = document_sources(document)
     except Exception:
-        raise NoTextError("无法读取这份资料的原文件") from None
+        raise NoTextError(t("无法读取这份资料的原文件")) from None
     if not sources:
-        raise NoTextError("这份资料里没有可用的文字")
+        raise NoTextError(t("这份资料里没有可用的文字"))
     return sources, {"covered_pages": sources[-1].page, "total_pages": total}
+
+
+def _output_language() -> str:
+    return "Output language: " + ("English" if current_language() == "en" else "Simplified Chinese")
 
 
 def _cited(item: Quoted, sources: list[Source]) -> dict:
@@ -124,7 +129,7 @@ def analyze_assignment(db: Session, document: Document) -> dict:
     sources, coverage = _load(document)
     system, version = prompting.load("assignment")
     result = llm.complete(db, feature="assignment", prompt_version=version, system=system,
-                          user=f"Sources:\n{render_sources(sources)}", schema=AssignmentOutput,
+                          user=f"Sources:\n{render_sources(sources)}\n\n{_output_language()}", schema=AssignmentOutput,
                           course_id=document.course_id)
     output = result.parsed
     covered = {index for task in output.tasks for index in task.covers}
@@ -140,7 +145,7 @@ def build_study_set(db: Session, document: Document) -> dict:
     sources, coverage = _load(document)
     system, version = prompting.load("study")
     result = llm.complete(db, feature="study", prompt_version=version, system=system,
-                          user=f"Sources:\n{render_sources(sources)}", schema=StudyOutput,
+                          user=f"Sources:\n{render_sources(sources)}\n\n{_output_language()}", schema=StudyOutput,
                           course_id=document.course_id)
     output = result.parsed
     return {
@@ -183,7 +188,7 @@ def build_quiz(
         user=(f"Sources:\n{render_sources(sources)}\n\nNumber of questions: {count}\n"
               f"Difficulty: {difficulty}\nAllowed types: {', '.join(types)}\n"
               f"Focus topic: {topic or '(any)'}\nExisting topics: {', '.join(existing_topics) or '(none)'}\n"
-              f"Questions to avoid repeating:\n{avoid}"))
+              f"Questions to avoid repeating:\n{avoid}\n{_output_language()}"))
     questions = []
     for item in result.parsed.questions[:count]:
         answer, citation = _valid_question(item), verify(sources, item.source, item.quote)
@@ -203,7 +208,7 @@ def grade_short_answer(db: Session, question, answer: str) -> tuple[float, str]:
         course_id=question.course_id,
         user=(f"Question:\n{question.question}\n\nReference answer:\n{question.answer}\n\n"
               f"Course quote:\n{question.citation.get('quote') or ''}\n\n"
-              f"<student_answer>\n{answer}\n</student_answer>"))
+              f"<student_answer>\n{answer}\n</student_answer>\n\n{_output_language()}"))
     return float(result.parsed.score), result.parsed.feedback
 
 
@@ -212,20 +217,20 @@ def study_set_markdown(title: str, data: dict) -> str:
         citation = item.get("citation")
         if not citation:
             return ""
-        mark = "" if citation["verified"] else "，引文未核实"
-        return f"（{citation['document_name']} · {citation['page']}{mark}）"
+        mark = "" if citation["verified"] else t("，引文未核实")
+        return t("（{source}{mark}）", source=f"{citation['document_name']} · {citation['page']}", mark=mark)
 
     lines = [f"# {title}", "", data["summary"], ""]
     for section in data["sections"]:
         lines += [f"## {section['title']}", ""]
         lines += [f"- {point['text']}{cite(point)}" for point in section["points"]] + [""]
     if data["flashcards"]:
-        lines += ["## 知识卡片", ""]
+        lines += ["## " + t("知识卡片"), ""]
         for card in data["flashcards"]:
-            lines += [f"**问：{card['front']}**", "", f"答：{card['back']}{cite(card)}", ""]
+            lines += [t("**问：{text}**", text=card["front"]), "", t("答：{text}", text=card["back"]) + cite(card), ""]
     if data["glossary"]:
         def cell(text: str) -> str:
             return text.replace("|", "\\|").replace("\n", " ")
-        lines += ["## 中英术语对照", "", "| English | 中文 | 解释 |", "| --- | --- | --- |"]
-        lines += [f"| {cell(t['en'])} | {cell(t['zh'])} | {cell(t['explanation'])} |" for t in data["glossary"]]
+        lines += ["## " + t("中英术语对照"), "", f"| English | {t('中文')} | {t('解释')} |", "| --- | --- | --- |"]
+        lines += [f"| {cell(term['en'])} | {cell(term['zh'])} | {cell(term['explanation'])} |" for term in data["glossary"]]
     return "\n".join(lines) + "\n"

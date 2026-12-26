@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { errorText } from "./api";
 import { announceAccount, onAccountChange, request, setAccount, type Account } from "./course-api";
+import { useT } from "./i18n";
 import { ErrorNote, Loading } from "./ui";
 
 /** `courses_for_first_account` is a number only while nobody has registered yet. */
@@ -21,6 +22,7 @@ function returnPath() {
 
 /** Shows a page only once it is known who is using it. The API checks every request by itself. */
 export function AccountGate({ children }: { children: ReactNode }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const [session, setSession] = useState<Session | null>(null);
@@ -59,7 +61,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   if (error && !session) {
     return (
       <main className="route-error"><ErrorNote>{error}</ErrorNote>
-        <button className="button secondary" type="button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>重试</button></main>
+        <button className="button secondary" type="button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("重试")}</button></main>
     );
   }
   if (!session || Boolean(user) === isEntrance) return <main className="route-loading"><Loading /></main>;
@@ -69,6 +71,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
 }
 
 export function AccountMenu() {
+  const t = useT();
   const { user } = useAccount();
   const [error, setError] = useState("");
   if (!user) return null;
@@ -87,11 +90,11 @@ export function AccountMenu() {
 
   return (
     <details className="account-menu">
-      <summary className="button secondary">账号</summary>
+      <summary className="button secondary">{t("账号")}</summary>
       <div className="account-card">
         <p>{user.email}</p>
         <ErrorNote>{error}</ErrorNote>
-        <button className="button primary" type="button" onClick={() => void signOut()}>退出登录</button>
+        <button className="button primary" type="button" onClick={() => void signOut()}>{t("退出登录")}</button>
       </div>
     </details>
   );

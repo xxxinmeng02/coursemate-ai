@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { pageTitle } from "../server-language";
 import Focus from "./focus";
 
-export const metadata: Metadata = { title: "专注" };
+export const generateMetadata = () => pageTitle("专注");
 
 export default function Page() {
   return <Focus />;

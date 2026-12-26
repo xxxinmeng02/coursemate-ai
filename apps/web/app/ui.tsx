@@ -4,27 +4,31 @@ import Link from "next/link";
 import { Fragment, ReactNode, useEffect, useRef } from "react";
 import { AccountMenu, useAccount } from "./account";
 import { pageLabel, useModel, type Citation, type CourseDocument } from "./api";
+import { LanguageSwitch, useT } from "./i18n";
 import { BookIcon, CloseIcon } from "./icons";
 import { openDrawer, setBare } from "./immersive/store";
+import type { Translate } from "./translate";
 
 const NAV = [["home", "/", "学习工作台"], ["focus", "/focus", "专注"], ["models", "/models", "连接大模型"], ["admin", "/admin", "评测后台"]] as const;
 
 export function Shell({ active, children }: { active: "home" | "focus" | "models" | "admin"; children: ReactNode }) {
+  const t = useT();
   const { model, loading } = useModel();
   const { user } = useAccount();
   return (
     <div className="app-page">
       <header className="topbar">
-        <Link className="brand" href="/" aria-label="CourseMate 首页">
+        <Link className="brand" href="/" aria-label={t("CourseMate 首页")}>
           <span className="brand-mark"><BookIcon width={21} height={21} /></span><span>CourseMate AI</span>
         </Link>
-        <nav className="topnav" aria-label="主导航">
-          {NAV.filter(([key]) => key !== "admin" || user?.is_admin).map(([key, href, label]) => <Link className="topnav-link" key={key} href={href} aria-current={active === key ? "page" : undefined}>{label}</Link>)}
+        <nav className="topnav" aria-label={t("主导航")}>
+          {NAV.filter(([key]) => key !== "admin" || user?.is_admin).map(([key, href, label]) => <Link className="topnav-link" key={key} href={href} aria-current={active === key ? "page" : undefined}>{t(label)}</Link>)}
         </nav>
-        {!loading && <Link className="environment-pill" href="/models">{model ? <><span className="live-dot" />{model}</> : "未连接大模型"}</Link>}
+        {!loading && <Link className="environment-pill" href="/models">{model ? <><span className="live-dot" />{model}</> : t("未连接大模型")}</Link>}
         <div className="topbar-actions">
-          <button className="button secondary" type="button" onClick={() => openDrawer("scenes")}>布景</button>
-          <button className="button secondary scenery-only" type="button" onClick={() => setBare(true)}>只看风景</button>
+          <LanguageSwitch />
+          <button className="button secondary" type="button" onClick={() => openDrawer("scenes")}>{t("布景")}</button>
+          <button className="button secondary scenery-only" type="button" onClick={() => setBare(true)}>{t("只看风景")}</button>
           <AccountMenu />
         </div>
       </header>
@@ -39,13 +43,15 @@ export function ErrorNote({ children }: { children?: ReactNode }) {
 
 /** Shown where a feature needs a model and nobody has connected one. */
 export function ModelNotice({ children }: { children: ReactNode }) {
+  const t = useT();
   const { model, loading } = useModel();
   if (model || loading) return null;
-  return <p className="notice model-notice"><span>{children}</span><Link className="text-button" href="/models">去连接大模型</Link></p>;
+  return <p className="notice model-notice"><span>{children}</span><Link className="text-button" href="/models">{t("去连接大模型")}</Link></p>;
 }
 
-export function Loading({ label = "正在加载…" }: { label?: string }) {
-  return <p className="loading-note" role="status"><span className="spinner" /> {label}</p>;
+export function Loading({ label }: { label?: string }) {
+  const t = useT();
+  return <p className="loading-note" role="status"><span className="spinner" /> {label ?? t("正在加载…")}</p>;
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
@@ -53,6 +59,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 }
 
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -63,7 +70,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="dialog-body">
         <div className="dialog-head"><h2>{title}</h2>
-          <button className="icon-button" type="button" aria-label="关闭" onClick={() => ref.current?.close()}><CloseIcon /></button>
+          <button className="icon-button" type="button" aria-label={t("关闭")} onClick={() => ref.current?.close()}><CloseIcon /></button>
         </div>
         {children}
       </div>
@@ -72,22 +79,23 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 }
 
 export function Source({ citation }: { citation: Citation | null }) {
-  if (!citation) return <span className="tag tag-warn">没有来源</span>;
+  const t = useT();
+  if (!citation) return <span className="tag tag-warn">{t("没有来源")}</span>;
   return (
     <details className="source">
-      <summary>{citation.document_name} · {pageLabel(citation.document_name, citation.page)}
-        {!citation.verified && <span className="tag tag-warn">引文未核实</span>}</summary>
+      <summary>{citation.document_name} · {pageLabel(citation.document_name, citation.page, t)}
+        {!citation.verified && <span className="tag tag-warn">{t("引文未核实")}</span>}</summary>
       <blockquote>{citation.quote ?? citation.text}</blockquote>
     </details>
   );
 }
 
-function inline(text: string, onCite?: (id: number) => void) {
+function inline(text: string, t: Translate, onCite?: (id: number) => void) {
   return text.split(/(\*\*[^*]+\*\*|\[\d+\])/g).map((part, index) => {
     const marker = /^\[(\d+)\]$/.exec(part);
     if (marker) {
       return onCite
-        ? <button key={index} type="button" className="cite" aria-label={`查看来源 ${marker[1]}`} onClick={() => onCite(Number(marker[1]))}>{marker[1]}</button>
+        ? <button key={index} type="button" className="cite" aria-label={t("查看来源 {n}", { n: marker[1] })} onClick={() => onCite(Number(marker[1]))}>{marker[1]}</button>
         : <sup key={index}>{part}</sup>;
     }
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) return <strong key={index}>{part.slice(2, -2)}</strong>;
@@ -97,6 +105,7 @@ function inline(text: string, onCite?: (id: number) => void) {
 
 /** Renders the small Markdown subset the prompts ask for, always as text and never as HTML. */
 export function RichText({ text, onCite }: { text: string; onCite?: (id: number) => void }) {
+  const t = useT();
   const blocks: { kind: "p" | "ul" | "ol" | "h"; lines: string[] }[] = [];
   let open = false;
   for (const raw of text.split("\n")) {
@@ -112,10 +121,10 @@ export function RichText({ text, onCite }: { text: string; onCite?: (id: number)
   return (
     <div className="rich-text">
       {blocks.map((block, index) => {
-        if (block.kind === "h") return <h4 key={index}>{inline(block.lines[0], onCite)}</h4>;
-        if (block.kind === "p") return <p key={index}>{block.lines.map((line, i) => <Fragment key={i}>{i > 0 && <br />}{inline(line, onCite)}</Fragment>)}</p>;
+        if (block.kind === "h") return <h4 key={index}>{inline(block.lines[0], t, onCite)}</h4>;
+        if (block.kind === "p") return <p key={index}>{block.lines.map((line, i) => <Fragment key={i}>{i > 0 && <br />}{inline(line, t, onCite)}</Fragment>)}</p>;
         const List = block.kind;
-        return <List key={index}>{block.lines.map((line, i) => <li key={i}>{inline(line, onCite)}</li>)}</List>;
+        return <List key={index}>{block.lines.map((line, i) => <li key={i}>{inline(line, t, onCite)}</li>)}</List>;
       })}
     </div>
   );
