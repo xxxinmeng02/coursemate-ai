@@ -28,6 +28,12 @@ test("finds songs wherever the command puts them and skips entries without both 
   assert.deepEqual(findSongs({ data: null }), []);
 });
 
+test("songs that play come first, and the artist is found when the short list is empty", () => {
+  const locked = { ...song, originalId: 7, artists: [], fullArtists: [{ name: "丙" }], playFlag: false };
+  const songs = findSongs({ data: { records: [locked, song] } });
+  assert.deepEqual(songs.map((item) => [item.originalId, item.artist, item.playable]), [["123", "甲 / 乙", true], ["7", "丙", false]]);
+});
+
 test("search passes the words as one argument, even when they look like an option", async () => {
   answer = { data: [song] };
   const response = await fetch(`${base}/search?keyword=${encodeURIComponent("--help & del")}`, { headers: PAGE });

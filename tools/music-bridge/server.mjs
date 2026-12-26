@@ -54,7 +54,7 @@ async function runCli(args) {
 export function findSongs(value) {
   if (Array.isArray(value)) {
     const songs = value.map(toSong).filter(Boolean);
-    if (songs.length) return songs;
+    if (songs.length) return songs.sort((a, b) => Number(b.playable) - Number(a.playable)); // Songs that play come first.
   }
   if (value && typeof value === "object") {
     for (const child of Object.values(value)) {
@@ -69,7 +69,7 @@ function toSong(item) {
   const id = String(item?.id ?? "");
   const originalId = String(item?.originalId ?? "");
   if (!item?.name || !ENCRYPTED_ID.test(id) || !ORIGINAL_ID.test(originalId)) return null;
-  const artists = item.artists ?? item.fullArtists ?? [];
+  const artists = item.artists?.length ? item.artists : item.fullArtists ?? []; // Some songs only fill in the second list.
   return {
     id, originalId, title: String(item.name),
     artist: artists.map((artist) => artist?.name).filter(Boolean).join(" / "),
