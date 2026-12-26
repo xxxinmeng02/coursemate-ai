@@ -31,6 +31,7 @@ export const netease = {
   search: (keyword: string) => call<{ songs: NeteaseSong[] }>(`/search?keyword=${encodeURIComponent(keyword)}`).then((reply) => reply.songs),
   daily: () => call<{ songs: NeteaseSong[] }>("/daily").then((reply) => reply.songs),
   play: (song: { id: string; originalId: string }) => call("/play", { id: song.id, originalId: song.originalId }),
+  seek: (position: number) => call("/seek", { position: Math.floor(position) }),
   pause: () => call("/pause", {}),
   resume: () => call("/resume", {}),
   state: () => call<NeteaseState>("/state"),
