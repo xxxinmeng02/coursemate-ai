@@ -420,14 +420,13 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: rgba(255, 255, 255, .
 [data-playing] .disc { animation-play-state: running; }
 .music-now { width: 170px; margin: 0; line-height: 1.4; }
 .music-now > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.music-now span, .music-source { color: var(--muted); font-size: 14px; }
+.music-now span { color: var(--muted); font-size: 14px; }
 .music-controls { display: flex; gap: 6px; }
 .music-controls button { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; }
 .music-controls button:hover { background: rgba(255, 255, 255, .16); }
 .music-controls .music-play, .music-controls .music-play:hover { color: var(--on-light); background: #fff; }
 .music-progress { flex: 1; height: 4px; overflow: hidden; background: rgba(255, 255, 255, .24); border-radius: 4px; }
 .music-progress i { display: block; width: 0; height: 100%; background: #fff; }
-.music-source { flex: 1; }
 .switch { display: flex; align-items: center; gap: 10px; font-size: 15px; white-space: nowrap; cursor: pointer; }
 .switch input { position: absolute; opacity: 0; }
 .switch i { position: relative; width: 42px; height: 24px; background: rgba(255, 255, 255, .26); border-radius: 24px; transition: background .25s; }
@@ -479,7 +478,7 @@ blockquote { margin: 8px 0; padding: 8px 14px; background: rgba(255, 255, 255, .
   .ring-card strong { font-size: 19px; }
   .music-bar { bottom: 12px; gap: 10px; padding-right: 10px; }
   .music-now { flex: 1; width: auto; }
-  .music-previous, .music-progress, .music-source, .music-bar .switch { display: none !important; }
+  .music-previous, .music-progress, .music-bar .switch { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
