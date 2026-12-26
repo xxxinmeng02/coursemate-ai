@@ -1,0 +1,1394 @@
+[
+    {
+        "label": "keyword · top 6 · 仅检索",
+        "config": {
+            "strategy": "keyword",
+            "top_k": 6,
+            "rewrite": true,
+            "prompt_version": "v2",
+            "generate": false,
+            "reference_query": false,
+            "model": null,
+            "embedding": null
+        },
+        "metrics": {
+            "cases": 34,
+            "errors": 0,
+            "hit_at_1": 0.4642857142857143,
+            "hit_at_3": 0.5,
+            "hit_at_5": 0.5,
+            "mrr": 0.48214285714285715,
+            "hit_at_5_by_language": {
+                "en": 1.0,
+                "zh": 0.125
+            }
+        },
+        "run_at": "2026-12-26T09:34:44.255742+00:00",
+        "cases": [
+            {
+                "id": "Q01",
+                "question": "Which four properties define a data warehouse?",
+                "query": "Which four properties define a data warehouse?",
+                "rank": 1
+            },
+            {
+                "id": "Q02",
+                "question": "Why shouldn't we just run big reports on the live orders database?",
+                "query": "Why shouldn't we just run big reports on the live orders database?",
+                "rank": 1
+            },
+            {
+                "id": "Q03",
+                "question": "If every team builds its own small reporting store, what tends to go wrong?",
+                "query": "If every team builds its own small reporting store, what tends to go wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q04",
+                "question": "What decides whether a request for a report is ready to be built?",
+                "query": "What decides whether a request for a report is ready to be built?",
+                "rank": 1
+            },
+            {
+                "id": "Q05",
+                "question": "Why pick the most detailed level of data when designing a fact table?",
+                "query": "Why pick the most detailed level of data when designing a fact table?",
+                "rank": 1
+            },
+            {
+                "id": "Q06",
+                "question": "Star versus snowflake: which should I normally choose and why?",
+                "query": "Star versus snowflake: which should I normally choose and why?",
+                "rank": 1
+            },
+            {
+                "id": "Q07",
+                "question": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "query": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "rank": 1
+            },
+            {
+                "id": "Q08",
+                "question": "Can I add up the stock levels of each day of the week?",
+                "query": "Can I add up the stock levels of each day of the week?",
+                "rank": 2
+            },
+            {
+                "id": "Q09",
+                "question": "What detects deleted source rows when a timestamp cannot?",
+                "query": "What detects deleted source rows when a timestamp cannot?",
+                "rank": 1
+            },
+            {
+                "id": "Q10",
+                "question": "What is the difference between validity and accuracy?",
+                "query": "What is the difference between validity and accuracy?",
+                "rank": 1
+            },
+            {
+                "id": "Q11",
+                "question": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "query": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "rank": 1
+            },
+            {
+                "id": "Q12",
+                "question": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "query": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "rank": 1
+            },
+            {
+                "id": "Q13",
+                "question": "数据湖为什么会变成“数据沼泽”？",
+                "query": "数据湖为什么会变成“数据沼泽”？",
+                "rank": null
+            },
+            {
+                "id": "Q14",
+                "question": "OLTP 和 OLAP 有什么区别？",
+                "query": "OLTP 和 OLAP 有什么区别？",
+                "rank": 1
+            },
+            {
+                "id": "Q15",
+                "question": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "query": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "rank": null
+            },
+            {
+                "id": "Q16",
+                "question": "设计维度模型的四个步骤是什么？",
+                "query": "设计维度模型的四个步骤是什么？",
+                "rank": null
+            },
+            {
+                "id": "Q17",
+                "question": "为什么要用代理键，而不直接用门店编号？",
+                "query": "为什么要用代理键，而不直接用门店编号？",
+                "rank": null
+            },
+            {
+                "id": "Q18",
+                "question": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "query": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "rank": null
+            },
+            {
+                "id": "Q19",
+                "question": "利润率可以直接按门店相加吗？应该怎么存？",
+                "query": "利润率可以直接按门店相加吗？应该怎么存？",
+                "rank": null
+            },
+            {
+                "id": "Q20",
+                "question": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "query": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "rank": 1
+            },
+            {
+                "id": "Q21",
+                "question": "为什么数据加载要做到重复执行结果一样？",
+                "query": "为什么数据加载要做到重复执行结果一样？",
+                "rank": null
+            },
+            {
+                "id": "Q22",
+                "question": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "query": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "rank": null
+            },
+            {
+                "id": "Q23",
+                "question": "领先指标和滞后指标有什么区别？",
+                "query": "领先指标和滞后指标有什么区别？",
+                "rank": null
+            },
+            {
+                "id": "Q24",
+                "question": "什么是虚荣指标？举个例子。",
+                "query": "什么是虚荣指标？举个例子。",
+                "rank": null
+            },
+            {
+                "id": "Q25",
+                "question": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "query": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "rank": null
+            },
+            {
+                "id": "Q26",
+                "question": "看板设计为什么不能只靠颜色传达信息？",
+                "query": "看板设计为什么不能只靠颜色传达信息？",
+                "rank": null
+            },
+            {
+                "id": "Q27",
+                "question": "作业二的字数上限和参考文献有什么要求？",
+                "query": "作业二的字数上限和参考文献有什么要求？",
+                "rank": null
+            },
+            {
+                "id": "Q28",
+                "question": "期末考试可以带笔记吗？",
+                "query": "期末考试可以带笔记吗？",
+                "rank": null
+            },
+            {
+                "id": "Q29",
+                "question": "Which BI software does this course require us to install?",
+                "query": "Which BI software does this course require us to install?",
+                "rank": null
+            },
+            {
+                "id": "Q30",
+                "question": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "query": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "rank": null
+            },
+            {
+                "id": "Q31",
+                "question": "What is a Type 6 slowly changing dimension?",
+                "query": "What is a Type 6 slowly changing dimension?",
+                "rank": null
+            },
+            {
+                "id": "Q32",
+                "question": "期末考试是哪一天、在哪个教室？",
+                "query": "期末考试是哪一天、在哪个教室？",
+                "rank": null
+            },
+            {
+                "id": "Q33",
+                "question": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "query": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "rank": null
+            },
+            {
+                "id": "Q34",
+                "question": "作业二能不能申请延期，要找谁申请？",
+                "query": "作业二能不能申请延期，要找谁申请？",
+                "rank": null
+            }
+        ]
+    },
+    {
+        "label": "vector · top 6 · 仅检索",
+        "config": {
+            "strategy": "vector",
+            "top_k": 6,
+            "rewrite": true,
+            "prompt_version": "v2",
+            "generate": false,
+            "reference_query": false,
+            "model": null,
+            "embedding": "local:sentence-transformers/all-MiniLM-L6-v2:1536:v1"
+        },
+        "metrics": {
+            "cases": 34,
+            "errors": 0,
+            "hit_at_1": 0.4642857142857143,
+            "hit_at_3": 0.5714285714285714,
+            "hit_at_5": 0.6071428571428571,
+            "mrr": 0.525,
+            "hit_at_5_by_language": {
+                "en": 1.0,
+                "zh": 0.3125
+            }
+        },
+        "run_at": "2026-12-26T09:34:44.290962+00:00",
+        "cases": [
+            {
+                "id": "Q01",
+                "question": "Which four properties define a data warehouse?",
+                "query": "Which four properties define a data warehouse?",
+                "rank": 1
+            },
+            {
+                "id": "Q02",
+                "question": "Why shouldn't we just run big reports on the live orders database?",
+                "query": "Why shouldn't we just run big reports on the live orders database?",
+                "rank": 1
+            },
+            {
+                "id": "Q03",
+                "question": "If every team builds its own small reporting store, what tends to go wrong?",
+                "query": "If every team builds its own small reporting store, what tends to go wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q04",
+                "question": "What decides whether a request for a report is ready to be built?",
+                "query": "What decides whether a request for a report is ready to be built?",
+                "rank": 1
+            },
+            {
+                "id": "Q05",
+                "question": "Why pick the most detailed level of data when designing a fact table?",
+                "query": "Why pick the most detailed level of data when designing a fact table?",
+                "rank": 3
+            },
+            {
+                "id": "Q06",
+                "question": "Star versus snowflake: which should I normally choose and why?",
+                "query": "Star versus snowflake: which should I normally choose and why?",
+                "rank": 1
+            },
+            {
+                "id": "Q07",
+                "question": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "query": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "rank": 1
+            },
+            {
+                "id": "Q08",
+                "question": "Can I add up the stock levels of each day of the week?",
+                "query": "Can I add up the stock levels of each day of the week?",
+                "rank": 1
+            },
+            {
+                "id": "Q09",
+                "question": "What detects deleted source rows when a timestamp cannot?",
+                "query": "What detects deleted source rows when a timestamp cannot?",
+                "rank": 1
+            },
+            {
+                "id": "Q10",
+                "question": "What is the difference between validity and accuracy?",
+                "query": "What is the difference between validity and accuracy?",
+                "rank": 1
+            },
+            {
+                "id": "Q11",
+                "question": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "query": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "rank": 1
+            },
+            {
+                "id": "Q12",
+                "question": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "query": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "rank": 1
+            },
+            {
+                "id": "Q13",
+                "question": "数据湖为什么会变成“数据沼泽”？",
+                "query": "数据湖为什么会变成“数据沼泽”？",
+                "rank": null
+            },
+            {
+                "id": "Q14",
+                "question": "OLTP 和 OLAP 有什么区别？",
+                "query": "OLTP 和 OLAP 有什么区别？",
+                "rank": 1
+            },
+            {
+                "id": "Q15",
+                "question": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "query": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "rank": 2
+            },
+            {
+                "id": "Q16",
+                "question": "设计维度模型的四个步骤是什么？",
+                "query": "设计维度模型的四个步骤是什么？",
+                "rank": 2
+            },
+            {
+                "id": "Q17",
+                "question": "为什么要用代理键，而不直接用门店编号？",
+                "query": "为什么要用代理键，而不直接用门店编号？",
+                "rank": null
+            },
+            {
+                "id": "Q18",
+                "question": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "query": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "rank": null
+            },
+            {
+                "id": "Q19",
+                "question": "利润率可以直接按门店相加吗？应该怎么存？",
+                "query": "利润率可以直接按门店相加吗？应该怎么存？",
+                "rank": 5
+            },
+            {
+                "id": "Q20",
+                "question": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "query": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "rank": 1
+            },
+            {
+                "id": "Q21",
+                "question": "为什么数据加载要做到重复执行结果一样？",
+                "query": "为什么数据加载要做到重复执行结果一样？",
+                "rank": null
+            },
+            {
+                "id": "Q22",
+                "question": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "query": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "rank": null
+            },
+            {
+                "id": "Q23",
+                "question": "领先指标和滞后指标有什么区别？",
+                "query": "领先指标和滞后指标有什么区别？",
+                "rank": null
+            },
+            {
+                "id": "Q24",
+                "question": "什么是虚荣指标？举个例子。",
+                "query": "什么是虚荣指标？举个例子。",
+                "rank": null
+            },
+            {
+                "id": "Q25",
+                "question": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "query": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "rank": null
+            },
+            {
+                "id": "Q26",
+                "question": "看板设计为什么不能只靠颜色传达信息？",
+                "query": "看板设计为什么不能只靠颜色传达信息？",
+                "rank": null
+            },
+            {
+                "id": "Q27",
+                "question": "作业二的字数上限和参考文献有什么要求？",
+                "query": "作业二的字数上限和参考文献有什么要求？",
+                "rank": null
+            },
+            {
+                "id": "Q28",
+                "question": "期末考试可以带笔记吗？",
+                "query": "期末考试可以带笔记吗？",
+                "rank": 6
+            },
+            {
+                "id": "Q29",
+                "question": "Which BI software does this course require us to install?",
+                "query": "Which BI software does this course require us to install?",
+                "rank": null
+            },
+            {
+                "id": "Q30",
+                "question": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "query": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "rank": null
+            },
+            {
+                "id": "Q31",
+                "question": "What is a Type 6 slowly changing dimension?",
+                "query": "What is a Type 6 slowly changing dimension?",
+                "rank": null
+            },
+            {
+                "id": "Q32",
+                "question": "期末考试是哪一天、在哪个教室？",
+                "query": "期末考试是哪一天、在哪个教室？",
+                "rank": null
+            },
+            {
+                "id": "Q33",
+                "question": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "query": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "rank": null
+            },
+            {
+                "id": "Q34",
+                "question": "作业二能不能申请延期，要找谁申请？",
+                "query": "作业二能不能申请延期，要找谁申请？",
+                "rank": null
+            }
+        ]
+    },
+    {
+        "label": "hybrid · top 6 · 仅检索",
+        "config": {
+            "strategy": "hybrid",
+            "top_k": 6,
+            "rewrite": true,
+            "prompt_version": "v2",
+            "generate": false,
+            "reference_query": false,
+            "model": null,
+            "embedding": "local:sentence-transformers/all-MiniLM-L6-v2:1536:v1"
+        },
+        "metrics": {
+            "cases": 34,
+            "errors": 0,
+            "hit_at_1": 0.5,
+            "hit_at_3": 0.5714285714285714,
+            "hit_at_5": 0.6071428571428571,
+            "mrr": 0.5488095238095239,
+            "hit_at_5_by_language": {
+                "en": 1.0,
+                "zh": 0.3125
+            }
+        },
+        "run_at": "2026-12-26T09:34:44.334384+00:00",
+        "cases": [
+            {
+                "id": "Q01",
+                "question": "Which four properties define a data warehouse?",
+                "query": "Which four properties define a data warehouse?",
+                "rank": 1
+            },
+            {
+                "id": "Q02",
+                "question": "Why shouldn't we just run big reports on the live orders database?",
+                "query": "Why shouldn't we just run big reports on the live orders database?",
+                "rank": 1
+            },
+            {
+                "id": "Q03",
+                "question": "If every team builds its own small reporting store, what tends to go wrong?",
+                "query": "If every team builds its own small reporting store, what tends to go wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q04",
+                "question": "What decides whether a request for a report is ready to be built?",
+                "query": "What decides whether a request for a report is ready to be built?",
+                "rank": 1
+            },
+            {
+                "id": "Q05",
+                "question": "Why pick the most detailed level of data when designing a fact table?",
+                "query": "Why pick the most detailed level of data when designing a fact table?",
+                "rank": 1
+            },
+            {
+                "id": "Q06",
+                "question": "Star versus snowflake: which should I normally choose and why?",
+                "query": "Star versus snowflake: which should I normally choose and why?",
+                "rank": 1
+            },
+            {
+                "id": "Q07",
+                "question": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "query": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "rank": 1
+            },
+            {
+                "id": "Q08",
+                "question": "Can I add up the stock levels of each day of the week?",
+                "query": "Can I add up the stock levels of each day of the week?",
+                "rank": 1
+            },
+            {
+                "id": "Q09",
+                "question": "What detects deleted source rows when a timestamp cannot?",
+                "query": "What detects deleted source rows when a timestamp cannot?",
+                "rank": 1
+            },
+            {
+                "id": "Q10",
+                "question": "What is the difference between validity and accuracy?",
+                "query": "What is the difference between validity and accuracy?",
+                "rank": 1
+            },
+            {
+                "id": "Q11",
+                "question": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "query": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "rank": 1
+            },
+            {
+                "id": "Q12",
+                "question": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "query": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "rank": 1
+            },
+            {
+                "id": "Q13",
+                "question": "数据湖为什么会变成“数据沼泽”？",
+                "query": "数据湖为什么会变成“数据沼泽”？",
+                "rank": null
+            },
+            {
+                "id": "Q14",
+                "question": "OLTP 和 OLAP 有什么区别？",
+                "query": "OLTP 和 OLAP 有什么区别？",
+                "rank": 1
+            },
+            {
+                "id": "Q15",
+                "question": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "query": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "rank": 2
+            },
+            {
+                "id": "Q16",
+                "question": "设计维度模型的四个步骤是什么？",
+                "query": "设计维度模型的四个步骤是什么？",
+                "rank": 2
+            },
+            {
+                "id": "Q17",
+                "question": "为什么要用代理键，而不直接用门店编号？",
+                "query": "为什么要用代理键，而不直接用门店编号？",
+                "rank": null
+            },
+            {
+                "id": "Q18",
+                "question": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "query": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "rank": null
+            },
+            {
+                "id": "Q19",
+                "question": "利润率可以直接按门店相加吗？应该怎么存？",
+                "query": "利润率可以直接按门店相加吗？应该怎么存？",
+                "rank": 5
+            },
+            {
+                "id": "Q20",
+                "question": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "query": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "rank": 1
+            },
+            {
+                "id": "Q21",
+                "question": "为什么数据加载要做到重复执行结果一样？",
+                "query": "为什么数据加载要做到重复执行结果一样？",
+                "rank": null
+            },
+            {
+                "id": "Q22",
+                "question": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "query": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "rank": null
+            },
+            {
+                "id": "Q23",
+                "question": "领先指标和滞后指标有什么区别？",
+                "query": "领先指标和滞后指标有什么区别？",
+                "rank": null
+            },
+            {
+                "id": "Q24",
+                "question": "什么是虚荣指标？举个例子。",
+                "query": "什么是虚荣指标？举个例子。",
+                "rank": null
+            },
+            {
+                "id": "Q25",
+                "question": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "query": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "rank": null
+            },
+            {
+                "id": "Q26",
+                "question": "看板设计为什么不能只靠颜色传达信息？",
+                "query": "看板设计为什么不能只靠颜色传达信息？",
+                "rank": null
+            },
+            {
+                "id": "Q27",
+                "question": "作业二的字数上限和参考文献有什么要求？",
+                "query": "作业二的字数上限和参考文献有什么要求？",
+                "rank": null
+            },
+            {
+                "id": "Q28",
+                "question": "期末考试可以带笔记吗？",
+                "query": "期末考试可以带笔记吗？",
+                "rank": 6
+            },
+            {
+                "id": "Q29",
+                "question": "Which BI software does this course require us to install?",
+                "query": "Which BI software does this course require us to install?",
+                "rank": null
+            },
+            {
+                "id": "Q30",
+                "question": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "query": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "rank": null
+            },
+            {
+                "id": "Q31",
+                "question": "What is a Type 6 slowly changing dimension?",
+                "query": "What is a Type 6 slowly changing dimension?",
+                "rank": null
+            },
+            {
+                "id": "Q32",
+                "question": "期末考试是哪一天、在哪个教室？",
+                "query": "期末考试是哪一天、在哪个教室？",
+                "rank": null
+            },
+            {
+                "id": "Q33",
+                "question": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "query": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "rank": null
+            },
+            {
+                "id": "Q34",
+                "question": "作业二能不能申请延期，要找谁申请？",
+                "query": "作业二能不能申请延期，要找谁申请？",
+                "rank": null
+            }
+        ]
+    },
+    {
+        "label": "keyword · top 6 · 仅检索 · 人工译文",
+        "config": {
+            "strategy": "keyword",
+            "top_k": 6,
+            "rewrite": true,
+            "prompt_version": "v2",
+            "generate": false,
+            "reference_query": true,
+            "model": null,
+            "embedding": null
+        },
+        "metrics": {
+            "cases": 34,
+            "errors": 0,
+            "hit_at_1": 0.9285714285714286,
+            "hit_at_3": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 0.9642857142857143,
+            "hit_at_5_by_language": {
+                "en": 1.0,
+                "zh": 1.0
+            }
+        },
+        "run_at": "2026-12-26T09:34:44.408475+00:00",
+        "cases": [
+            {
+                "id": "Q01",
+                "question": "Which four properties define a data warehouse?",
+                "query": "Which four properties define a data warehouse?",
+                "rank": 1
+            },
+            {
+                "id": "Q02",
+                "question": "Why shouldn't we just run big reports on the live orders database?",
+                "query": "Why shouldn't we just run big reports on the live orders database?",
+                "rank": 1
+            },
+            {
+                "id": "Q03",
+                "question": "If every team builds its own small reporting store, what tends to go wrong?",
+                "query": "If every team builds its own small reporting store, what tends to go wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q04",
+                "question": "What decides whether a request for a report is ready to be built?",
+                "query": "What decides whether a request for a report is ready to be built?",
+                "rank": 1
+            },
+            {
+                "id": "Q05",
+                "question": "Why pick the most detailed level of data when designing a fact table?",
+                "query": "Why pick the most detailed level of data when designing a fact table?",
+                "rank": 1
+            },
+            {
+                "id": "Q06",
+                "question": "Star versus snowflake: which should I normally choose and why?",
+                "query": "Star versus snowflake: which should I normally choose and why?",
+                "rank": 1
+            },
+            {
+                "id": "Q07",
+                "question": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "query": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "rank": 1
+            },
+            {
+                "id": "Q08",
+                "question": "Can I add up the stock levels of each day of the week?",
+                "query": "Can I add up the stock levels of each day of the week?",
+                "rank": 2
+            },
+            {
+                "id": "Q09",
+                "question": "What detects deleted source rows when a timestamp cannot?",
+                "query": "What detects deleted source rows when a timestamp cannot?",
+                "rank": 1
+            },
+            {
+                "id": "Q10",
+                "question": "What is the difference between validity and accuracy?",
+                "query": "What is the difference between validity and accuracy?",
+                "rank": 1
+            },
+            {
+                "id": "Q11",
+                "question": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "query": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "rank": 1
+            },
+            {
+                "id": "Q12",
+                "question": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "query": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "rank": 1
+            },
+            {
+                "id": "Q13",
+                "question": "数据湖为什么会变成“数据沼泽”？",
+                "query": "Why does a data lake turn into a data swamp?",
+                "rank": 1
+            },
+            {
+                "id": "Q14",
+                "question": "OLTP 和 OLAP 有什么区别？",
+                "query": "What is the difference between OLTP and OLAP?",
+                "rank": 1
+            },
+            {
+                "id": "Q15",
+                "question": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "query": "Does non-volatile mean the data in a data warehouse never changes?",
+                "rank": 1
+            },
+            {
+                "id": "Q16",
+                "question": "设计维度模型的四个步骤是什么？",
+                "query": "What are the four steps of designing a dimensional model?",
+                "rank": 2
+            },
+            {
+                "id": "Q17",
+                "question": "为什么要用代理键，而不直接用门店编号？",
+                "query": "Why use a surrogate key instead of the store number?",
+                "rank": 1
+            },
+            {
+                "id": "Q18",
+                "question": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "query": "How do slowly changing dimension Type 1 and Type 2 differ in what happens to history?",
+                "rank": 1
+            },
+            {
+                "id": "Q19",
+                "question": "利润率可以直接按门店相加吗？应该怎么存？",
+                "query": "Can profit margin be summed across stores, and how should it be stored?",
+                "rank": 1
+            },
+            {
+                "id": "Q20",
+                "question": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "query": "What is the difference between ETL and ELT, and when is ETL still useful?",
+                "rank": 1
+            },
+            {
+                "id": "Q21",
+                "question": "为什么数据加载要做到重复执行结果一样？",
+                "query": "Why should a data load be idempotent?",
+                "rank": 1
+            },
+            {
+                "id": "Q22",
+                "question": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "query": "How should fact rows with a missing dimension be handled?",
+                "rank": 1
+            },
+            {
+                "id": "Q23",
+                "question": "领先指标和滞后指标有什么区别？",
+                "query": "What is the difference between leading and lagging indicators?",
+                "rank": 1
+            },
+            {
+                "id": "Q24",
+                "question": "什么是虚荣指标？举个例子。",
+                "query": "What is a vanity metric? Give an example.",
+                "rank": 1
+            },
+            {
+                "id": "Q25",
+                "question": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "query": "Store managers were rewarded for low average service time. What went wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q26",
+                "question": "看板设计为什么不能只靠颜色传达信息？",
+                "query": "Why should a dashboard not rely on colour as the only signal?",
+                "rank": 1
+            },
+            {
+                "id": "Q27",
+                "question": "作业二的字数上限和参考文献有什么要求？",
+                "query": "What are the word limit and referencing requirements for Assignment 2?",
+                "rank": 1
+            },
+            {
+                "id": "Q28",
+                "question": "期末考试可以带笔记吗？",
+                "query": "Can I bring notes to the final exam?",
+                "rank": 1
+            },
+            {
+                "id": "Q29",
+                "question": "Which BI software does this course require us to install?",
+                "query": "Which BI software does this course require us to install?",
+                "rank": null
+            },
+            {
+                "id": "Q30",
+                "question": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "query": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "rank": null
+            },
+            {
+                "id": "Q31",
+                "question": "What is a Type 6 slowly changing dimension?",
+                "query": "What is a Type 6 slowly changing dimension?",
+                "rank": null
+            },
+            {
+                "id": "Q32",
+                "question": "期末考试是哪一天、在哪个教室？",
+                "query": "期末考试是哪一天、在哪个教室？",
+                "rank": null
+            },
+            {
+                "id": "Q33",
+                "question": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "query": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "rank": null
+            },
+            {
+                "id": "Q34",
+                "question": "作业二能不能申请延期，要找谁申请？",
+                "query": "作业二能不能申请延期，要找谁申请？",
+                "rank": null
+            }
+        ]
+    },
+    {
+        "label": "vector · top 6 · 仅检索 · 人工译文",
+        "config": {
+            "strategy": "vector",
+            "top_k": 6,
+            "rewrite": true,
+            "prompt_version": "v2",
+            "generate": false,
+            "reference_query": true,
+            "model": null,
+            "embedding": "local:sentence-transformers/all-MiniLM-L6-v2:1536:v1"
+        },
+        "metrics": {
+            "cases": 34,
+            "errors": 0,
+            "hit_at_1": 0.9285714285714286,
+            "hit_at_3": 0.9642857142857143,
+            "hit_at_5": 0.9642857142857143,
+            "mrr": 0.9464285714285714,
+            "hit_at_5_by_language": {
+                "en": 1.0,
+                "zh": 0.9375
+            }
+        },
+        "run_at": "2026-12-26T09:34:44.469724+00:00",
+        "cases": [
+            {
+                "id": "Q01",
+                "question": "Which four properties define a data warehouse?",
+                "query": "Which four properties define a data warehouse?",
+                "rank": 1
+            },
+            {
+                "id": "Q02",
+                "question": "Why shouldn't we just run big reports on the live orders database?",
+                "query": "Why shouldn't we just run big reports on the live orders database?",
+                "rank": 1
+            },
+            {
+                "id": "Q03",
+                "question": "If every team builds its own small reporting store, what tends to go wrong?",
+                "query": "If every team builds its own small reporting store, what tends to go wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q04",
+                "question": "What decides whether a request for a report is ready to be built?",
+                "query": "What decides whether a request for a report is ready to be built?",
+                "rank": 1
+            },
+            {
+                "id": "Q05",
+                "question": "Why pick the most detailed level of data when designing a fact table?",
+                "query": "Why pick the most detailed level of data when designing a fact table?",
+                "rank": 3
+            },
+            {
+                "id": "Q06",
+                "question": "Star versus snowflake: which should I normally choose and why?",
+                "query": "Star versus snowflake: which should I normally choose and why?",
+                "rank": 1
+            },
+            {
+                "id": "Q07",
+                "question": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "query": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "rank": 1
+            },
+            {
+                "id": "Q08",
+                "question": "Can I add up the stock levels of each day of the week?",
+                "query": "Can I add up the stock levels of each day of the week?",
+                "rank": 1
+            },
+            {
+                "id": "Q09",
+                "question": "What detects deleted source rows when a timestamp cannot?",
+                "query": "What detects deleted source rows when a timestamp cannot?",
+                "rank": 1
+            },
+            {
+                "id": "Q10",
+                "question": "What is the difference between validity and accuracy?",
+                "query": "What is the difference between validity and accuracy?",
+                "rank": 1
+            },
+            {
+                "id": "Q11",
+                "question": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "query": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "rank": 1
+            },
+            {
+                "id": "Q12",
+                "question": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "query": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "rank": 1
+            },
+            {
+                "id": "Q13",
+                "question": "数据湖为什么会变成“数据沼泽”？",
+                "query": "Why does a data lake turn into a data swamp?",
+                "rank": 1
+            },
+            {
+                "id": "Q14",
+                "question": "OLTP 和 OLAP 有什么区别？",
+                "query": "What is the difference between OLTP and OLAP?",
+                "rank": 1
+            },
+            {
+                "id": "Q15",
+                "question": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "query": "Does non-volatile mean the data in a data warehouse never changes?",
+                "rank": 1
+            },
+            {
+                "id": "Q16",
+                "question": "设计维度模型的四个步骤是什么？",
+                "query": "What are the four steps of designing a dimensional model?",
+                "rank": 6
+            },
+            {
+                "id": "Q17",
+                "question": "为什么要用代理键，而不直接用门店编号？",
+                "query": "Why use a surrogate key instead of the store number?",
+                "rank": 1
+            },
+            {
+                "id": "Q18",
+                "question": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "query": "How do slowly changing dimension Type 1 and Type 2 differ in what happens to history?",
+                "rank": 1
+            },
+            {
+                "id": "Q19",
+                "question": "利润率可以直接按门店相加吗？应该怎么存？",
+                "query": "Can profit margin be summed across stores, and how should it be stored?",
+                "rank": 1
+            },
+            {
+                "id": "Q20",
+                "question": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "query": "What is the difference between ETL and ELT, and when is ETL still useful?",
+                "rank": 1
+            },
+            {
+                "id": "Q21",
+                "question": "为什么数据加载要做到重复执行结果一样？",
+                "query": "Why should a data load be idempotent?",
+                "rank": 1
+            },
+            {
+                "id": "Q22",
+                "question": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "query": "How should fact rows with a missing dimension be handled?",
+                "rank": 1
+            },
+            {
+                "id": "Q23",
+                "question": "领先指标和滞后指标有什么区别？",
+                "query": "What is the difference between leading and lagging indicators?",
+                "rank": 1
+            },
+            {
+                "id": "Q24",
+                "question": "什么是虚荣指标？举个例子。",
+                "query": "What is a vanity metric? Give an example.",
+                "rank": 1
+            },
+            {
+                "id": "Q25",
+                "question": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "query": "Store managers were rewarded for low average service time. What went wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q26",
+                "question": "看板设计为什么不能只靠颜色传达信息？",
+                "query": "Why should a dashboard not rely on colour as the only signal?",
+                "rank": 1
+            },
+            {
+                "id": "Q27",
+                "question": "作业二的字数上限和参考文献有什么要求？",
+                "query": "What are the word limit and referencing requirements for Assignment 2?",
+                "rank": 1
+            },
+            {
+                "id": "Q28",
+                "question": "期末考试可以带笔记吗？",
+                "query": "Can I bring notes to the final exam?",
+                "rank": 1
+            },
+            {
+                "id": "Q29",
+                "question": "Which BI software does this course require us to install?",
+                "query": "Which BI software does this course require us to install?",
+                "rank": null
+            },
+            {
+                "id": "Q30",
+                "question": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "query": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "rank": null
+            },
+            {
+                "id": "Q31",
+                "question": "What is a Type 6 slowly changing dimension?",
+                "query": "What is a Type 6 slowly changing dimension?",
+                "rank": null
+            },
+            {
+                "id": "Q32",
+                "question": "期末考试是哪一天、在哪个教室？",
+                "query": "期末考试是哪一天、在哪个教室？",
+                "rank": null
+            },
+            {
+                "id": "Q33",
+                "question": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "query": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "rank": null
+            },
+            {
+                "id": "Q34",
+                "question": "作业二能不能申请延期，要找谁申请？",
+                "query": "作业二能不能申请延期，要找谁申请？",
+                "rank": null
+            }
+        ]
+    },
+    {
+        "label": "hybrid · top 6 · 仅检索 · 人工译文",
+        "config": {
+            "strategy": "hybrid",
+            "top_k": 6,
+            "rewrite": true,
+            "prompt_version": "v2",
+            "generate": false,
+            "reference_query": true,
+            "model": null,
+            "embedding": "local:sentence-transformers/all-MiniLM-L6-v2:1536:v1"
+        },
+        "metrics": {
+            "cases": 34,
+            "errors": 0,
+            "hit_at_1": 0.9642857142857143,
+            "hit_at_3": 0.9642857142857143,
+            "hit_at_5": 1.0,
+            "mrr": 0.9732142857142857,
+            "hit_at_5_by_language": {
+                "en": 1.0,
+                "zh": 1.0
+            }
+        },
+        "run_at": "2026-12-26T09:34:44.540158+00:00",
+        "cases": [
+            {
+                "id": "Q01",
+                "question": "Which four properties define a data warehouse?",
+                "query": "Which four properties define a data warehouse?",
+                "rank": 1
+            },
+            {
+                "id": "Q02",
+                "question": "Why shouldn't we just run big reports on the live orders database?",
+                "query": "Why shouldn't we just run big reports on the live orders database?",
+                "rank": 1
+            },
+            {
+                "id": "Q03",
+                "question": "If every team builds its own small reporting store, what tends to go wrong?",
+                "query": "If every team builds its own small reporting store, what tends to go wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q04",
+                "question": "What decides whether a request for a report is ready to be built?",
+                "query": "What decides whether a request for a report is ready to be built?",
+                "rank": 1
+            },
+            {
+                "id": "Q05",
+                "question": "Why pick the most detailed level of data when designing a fact table?",
+                "query": "Why pick the most detailed level of data when designing a fact table?",
+                "rank": 1
+            },
+            {
+                "id": "Q06",
+                "question": "Star versus snowflake: which should I normally choose and why?",
+                "query": "Star versus snowflake: which should I normally choose and why?",
+                "rank": 1
+            },
+            {
+                "id": "Q07",
+                "question": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "query": "A store moved to another region and last year's sales must still count for the old region. What should I do?",
+                "rank": 1
+            },
+            {
+                "id": "Q08",
+                "question": "Can I add up the stock levels of each day of the week?",
+                "query": "Can I add up the stock levels of each day of the week?",
+                "rank": 1
+            },
+            {
+                "id": "Q09",
+                "question": "What detects deleted source rows when a timestamp cannot?",
+                "query": "What detects deleted source rows when a timestamp cannot?",
+                "rank": 1
+            },
+            {
+                "id": "Q10",
+                "question": "What is the difference between validity and accuracy?",
+                "query": "What is the difference between validity and accuracy?",
+                "rank": 1
+            },
+            {
+                "id": "Q11",
+                "question": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "query": "Revenue looked too high for one day after a job was rerun. What had happened?",
+                "rank": 1
+            },
+            {
+                "id": "Q12",
+                "question": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "query": "How late can I hand in the assignment before it is refused, and what do I lose?",
+                "rank": 1
+            },
+            {
+                "id": "Q13",
+                "question": "数据湖为什么会变成“数据沼泽”？",
+                "query": "Why does a data lake turn into a data swamp?",
+                "rank": 1
+            },
+            {
+                "id": "Q14",
+                "question": "OLTP 和 OLAP 有什么区别？",
+                "query": "What is the difference between OLTP and OLAP?",
+                "rank": 1
+            },
+            {
+                "id": "Q15",
+                "question": "数据仓库的“非易失性”是不是说里面的数据永远不会变？",
+                "query": "Does non-volatile mean the data in a data warehouse never changes?",
+                "rank": 1
+            },
+            {
+                "id": "Q16",
+                "question": "设计维度模型的四个步骤是什么？",
+                "query": "What are the four steps of designing a dimensional model?",
+                "rank": 4
+            },
+            {
+                "id": "Q17",
+                "question": "为什么要用代理键，而不直接用门店编号？",
+                "query": "Why use a surrogate key instead of the store number?",
+                "rank": 1
+            },
+            {
+                "id": "Q18",
+                "question": "缓慢变化维的类型一和类型二，对历史数据的影响有什么不同？",
+                "query": "How do slowly changing dimension Type 1 and Type 2 differ in what happens to history?",
+                "rank": 1
+            },
+            {
+                "id": "Q19",
+                "question": "利润率可以直接按门店相加吗？应该怎么存？",
+                "query": "Can profit margin be summed across stores, and how should it be stored?",
+                "rank": 1
+            },
+            {
+                "id": "Q20",
+                "question": "ETL 和 ELT 有什么区别，什么时候还应该用 ETL？",
+                "query": "What is the difference between ETL and ELT, and when is ETL still useful?",
+                "rank": 1
+            },
+            {
+                "id": "Q21",
+                "question": "为什么数据加载要做到重复执行结果一样？",
+                "query": "Why should a data load be idempotent?",
+                "rank": 1
+            },
+            {
+                "id": "Q22",
+                "question": "事实表里有些记录找不到对应的维度，应该怎么处理？",
+                "query": "How should fact rows with a missing dimension be handled?",
+                "rank": 1
+            },
+            {
+                "id": "Q23",
+                "question": "领先指标和滞后指标有什么区别？",
+                "query": "What is the difference between leading and lagging indicators?",
+                "rank": 1
+            },
+            {
+                "id": "Q24",
+                "question": "什么是虚荣指标？举个例子。",
+                "query": "What is a vanity metric? Give an example.",
+                "rank": 1
+            },
+            {
+                "id": "Q25",
+                "question": "门店用平均服务时长考核店长，后来出了什么问题？",
+                "query": "Store managers were rewarded for low average service time. What went wrong?",
+                "rank": 1
+            },
+            {
+                "id": "Q26",
+                "question": "看板设计为什么不能只靠颜色传达信息？",
+                "query": "Why should a dashboard not rely on colour as the only signal?",
+                "rank": 1
+            },
+            {
+                "id": "Q27",
+                "question": "作业二的字数上限和参考文献有什么要求？",
+                "query": "What are the word limit and referencing requirements for Assignment 2?",
+                "rank": 1
+            },
+            {
+                "id": "Q28",
+                "question": "期末考试可以带笔记吗？",
+                "query": "Can I bring notes to the final exam?",
+                "rank": 1
+            },
+            {
+                "id": "Q29",
+                "question": "Which BI software does this course require us to install?",
+                "query": "Which BI software does this course require us to install?",
+                "rank": null
+            },
+            {
+                "id": "Q30",
+                "question": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "query": "How much money did Harbour Coffee save each year after changing its Monday milk orders?",
+                "rank": null
+            },
+            {
+                "id": "Q31",
+                "question": "What is a Type 6 slowly changing dimension?",
+                "query": "What is a Type 6 slowly changing dimension?",
+                "rank": null
+            },
+            {
+                "id": "Q32",
+                "question": "期末考试是哪一天、在哪个教室？",
+                "query": "期末考试是哪一天、在哪个教室？",
+                "rank": null
+            },
+            {
+                "id": "Q33",
+                "question": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "query": "Harbour Coffee 的数据仓库用的是哪家云服务商？",
+                "rank": null
+            },
+            {
+                "id": "Q34",
+                "question": "作业二能不能申请延期，要找谁申请？",
+                "query": "作业二能不能申请延期，要找谁申请？",
+                "rank": null
+            }
+        ]
+    }
+]

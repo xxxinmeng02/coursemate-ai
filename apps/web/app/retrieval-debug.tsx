@@ -18,7 +18,7 @@ export default function RetrievalDebug({ courseId }: { courseId: number }) {
     event.preventDefault();
     const normalized = query.trim();
     if (!normalized) {
-      setError("Enter a question to search.");
+      setError("请先输入问题。");
       return;
     }
     controllerRef.current?.abort();
@@ -34,8 +34,8 @@ export default function RetrievalDebug({ courseId }: { courseId: number }) {
     } catch (reason) {
       if (controller.signal.aborted) return;
       setError(reason instanceof ApiError
-        ? `Error ${reason.status}: ${reason.message}`
-        : "Cannot reach retrieval. Check that the API is running, then try again.");
+        ? `错误 ${reason.status}：${reason.message}`
+        : "连不上检索服务，请确认后端已启动后重试。");
     } finally {
       if (!controller.signal.aborted) setSearching(false);
     }
@@ -43,31 +43,31 @@ export default function RetrievalDebug({ courseId }: { courseId: number }) {
 
   return (
     <details className="retrieval-debug">
-      <summary>Retrieval debug <span>Internal testing</span></summary>
+      <summary>检索调试 <span>内部测试用</span></summary>
       <div className="retrieval-debug-body">
-        <p>Inspect passages from this course. This tool retrieves sources without generating an answer.</p>
+        <p>查看语义检索返回的原文段落，不生成回答。</p>
         <form onSubmit={handleSearch}>
-          <label htmlFor="retrieval-query">Question</label>
+          <label htmlFor="retrieval-query">检索问题</label>
           <textarea
             id="retrieval-query"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Why doesn't DFS always find the shortest route?"
+            placeholder="例如：Why declare the grain first?"
             maxLength={2000}
             rows={3}
             disabled={searching}
             aria-describedby="retrieval-query-help"
           />
-          <small id="retrieval-query-help">Up to 2,000 characters.</small>
+          <small id="retrieval-query-help">最多 2000 字。</small>
           <div className="retrieval-controls">
-            <label htmlFor="retrieval-top-k">Top K
+            <label htmlFor="retrieval-top-k">返回段数
               <select id="retrieval-top-k" value={topK} disabled={searching}
                 onChange={(event) => setTopK(Number(event.target.value))}>
                 {[3, 5, 10, 20, 50].map((value) => <option key={value}>{value}</option>)}
               </select>
             </label>
             <button className="button primary" type="submit" disabled={searching}>
-              {searching ? "Searching…" : "Search passages"}
+              {searching ? "正在检索…" : "检索原文"}
             </button>
           </div>
         </form>
@@ -75,23 +75,22 @@ export default function RetrievalDebug({ courseId }: { courseId: number }) {
           {error && <p className="upload-message upload-error" role="alert">{error}</p>}
           {results && (
             <>
-              <p className="retrieval-query">Results for: <strong>{submittedQuery}</strong></p>
+              <p className="retrieval-query">检索词：<strong>{submittedQuery}</strong></p>
               {results.length === 0 ? (
                 <p className="retrieval-empty" role="status">
-                  No searchable passages returned. Check that this course has parsed, ready
-                  documents with embeddings for the current model configuration.
+                  没有可检索的段落。请确认资料已处理完成，并用当前的向量模型建立了索引。
                 </p>
               ) : (
                 <>
-                  <p className="retrieval-score-note">Score is cosine similarity (higher is closer), not answer confidence. PDF pages start at 1.</p>
+                  <p className="retrieval-score-note">分数是语义相似度，越高越接近，不代表答案的可信度。</p>
                   <ol className="retrieval-results">
                     {results.map((result, index) => (
                       <li key={result.chunk_id}>
                         <div className="retrieval-result-heading">
                           <strong>#{index + 1} · {result.document_name}</strong>
-                          <span>Page {result.page_number ?? "unavailable"} · Score {result.score.toFixed(4)}</span>
+                          <span>页码 {result.page_number ?? "未知"} · 分数 {result.score.toFixed(4)}</span>
                         </div>
-                        <small>Chunk #{result.chunk_id} · Document #{result.document_id}</small>
+                        <small>段落 #{result.chunk_id} · 资料 #{result.document_id}</small>
                         <pre>{result.text}</pre>
                       </li>
                     ))}

@@ -113,6 +113,12 @@ def test_long_step_is_split_and_impossible_work_is_reported():
     assert not any(entry["task_id"] == 1 for entry in placed)
 
 
+def test_work_due_after_the_exam_waits_for_weak_topics():
+    later = {"id": 1, "title": "Later", "kind": "assignment", "minutes": 60, "due_date": TODAY + timedelta(days=60)}
+    placed, _ = _plan(tasks=[later], lectures=[], mastery=[planner.Mastery("粒度", 2, 0)])
+    assert placed[0]["title"] == "重学薄弱点：粒度"
+
+
 def test_overdue_task_and_exam_today_do_not_break_planning():
     late = {"id": 1, "title": "Late", "kind": "assignment", "minutes": 30, "due_date": TODAY - timedelta(days=2)}
     placed, _ = _plan(tasks=[late], exam=TODAY)
