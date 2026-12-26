@@ -28,6 +28,10 @@ def get_database_url() -> str:
             "postgresql+psycopg://user:password@localhost:5432/coursemate."
         )
 
+    # Hosted databases hand out this form, which SQLAlchemy would send to psycopg2.
+    for prefix in ("postgresql://", "postgres://"):
+        if database_url.startswith(prefix):
+            return "postgresql+psycopg://" + database_url.removeprefix(prefix)
     return database_url
 
 
