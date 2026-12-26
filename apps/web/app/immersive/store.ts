@@ -26,7 +26,7 @@ type State = {
 };
 
 const STORAGE = "coursemate.immersive";
-const DEFAULTS: Settings = { scene: "spine", effect: "flow", layout: "ring", follow: true, motion: 1, glass: 0.46, rain: 0, sea: 0, stars: 0 };
+const DEFAULTS: Settings = { scene: "spine", effect: "mirror", layout: "ring", follow: true, motion: 1, glass: 0.46, rain: 0, sea: 0, stars: 0 };
 const SAMPLES: Track[] = MELODIES.map((melody) => ({ id: `melody-${melody.cover}`, title: melody.title, artist: "示例旋律", kind: "melody", melody }));
 const INITIAL: State = {
   settings: DEFAULTS, tracks: SAMPLES, current: SAMPLES[0].id, playing: false, message: "",
@@ -147,8 +147,10 @@ export async function play() {
       if (loaded === track.id) {
         await netease.resume().catch(() => netease.play(track.song));
         heard = { ...heard, at: Date.now() };
+        if (jump !== null && mine === request) await jumpTo(jump);
       } else {
         heard = { id: track.id, position: 0, duration: 0, at: Date.now() };
+        jump = null;
         await netease.play(track.song);
       }
       loaded = track.id;
@@ -173,7 +175,7 @@ export async function pause() {
   request++;
   clearTimeout(neteaseTimer);
   sound?.stop();
-  if (heard.id === state.current) heard = { ...heard, position: progress() * heard.duration, at: Date.now() };
+  if (heard.id === state.current) heard = { ...heard, position: clock().position, at: Date.now() };
   set({ playing: false });
   if (currentTrack(state).kind !== "netease") return;
   try {
@@ -240,10 +242,12 @@ function watchNetease(id: string) {
     const active = () => state.playing && state.current === id;
     if (!active()) return;
     try {
+      const jumpsBefore = jumps;
       const { status, position, duration } = await netease.state();
       misses = 0;
       if (!active()) return;
-      heard = { id, position, duration, at: Date.now() };
+      // An answer from before a jump would move the progress bar back.
+      if (jumpsBefore === jumps && !jumping) heard = { id, position, duration, at: Date.now() };
       if (status === "playing") started = true;
       else if (status === "paused") return set({ playing: false });
       else if (started) { loaded = ""; return void skip(1); }
@@ -254,7 +258,38 @@ function watchNetease(id: string) {
     neteaseTimer = setTimeout(tick, 4000);
   };
   clearTimeout(neteaseTimer);
-  neteaseTimer = setTimeout(tick, 4000);
+  neteaseTimer = setTimeout(tick, heard.duration ? 4000 : 1000); // The length is needed before the student can jump.
+}
+
+/** Counts the jumps inside NetEase songs, and how many ncm-cli is still working on. */
+let jumps = 0;
+let jumping = 0;
+/** Where a paused NetEase song goes on from, when the student moved it. */
+let jump: number | null = null;
+
+async function jumpTo(position: number) {
+  jump = null;
+  jumps++;
+  jumping++;
+  heard = { ...heard, position, at: Date.now() };
+  try {
+    await netease.seek(position);
+  } catch (reason) {
+    set({ message: reason instanceof Error ? reason.message : "" });
+  } finally {
+    jumping--;
+  }
+}
+
+/** Move the current song to a position in seconds. */
+export async function seek(position: number) {
+  const { duration } = clock();
+  if (!duration) return;
+  const target = Math.min(Math.max(0, position), Math.max(0, duration - 1));
+  if (currentTrack(state).kind !== "netease") return sound?.seek(target);
+  if (state.playing) return jumpTo(target);
+  jump = target;
+  heard = { ...heard, position: target, at: Date.now() };
 }
 
 export function setNoise(kind: "rain" | "sea", volume: number) {
@@ -262,12 +297,13 @@ export function setNoise(kind: "rain" | "sea", volume: number) {
   player().setNoise(kind, volume, true);
 }
 
-/** Share of the song already played, from 0 to 1. */
-export function progress() {
-  if (currentTrack(state).kind !== "netease") return sound?.progress() ?? 0;
-  if (heard.id !== state.current || !heard.duration) return 0;
+/** Seconds played and the length of the current song. The length is 0 until it is known. */
+export function clock() {
+  const unknown = { position: 0, duration: 0 };
+  if (currentTrack(state).kind !== "netease") return (loaded === state.current && sound?.clock()) || unknown;
+  if (heard.id !== state.current || !heard.duration) return unknown;
   const since = state.playing ? (Date.now() - heard.at) / 1000 : 0;
-  return Math.min(1, (heard.position + since) / heard.duration);
+  return { position: Math.min(heard.duration, heard.position + since), duration: heard.duration };
 }
 
 export function levels(seconds: number): [number, number] {

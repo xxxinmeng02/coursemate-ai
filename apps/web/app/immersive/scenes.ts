@@ -10,7 +10,7 @@ export const SCENES = {
 } as const satisfies Record<string, { name: string; line: string; sub: string; shader: SceneShader }>;
 
 /** What the album cover turns into while music plays. */
-export const EFFECTS = { flow: "流光", mirror: "水面倒影", dust: "粒子画" } as const satisfies Partial<Record<SceneShader, string>>;
+export const EFFECTS = { mirror: "水面倒影", flow: "流光", dust: "粒子画" } as const satisfies Partial<Record<SceneShader, string>>;
 
 export const LAYOUTS = { ring: "环绕式", hero: "首屏式" } as const;
 
