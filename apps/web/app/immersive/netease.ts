@@ -3,6 +3,9 @@ import { translate } from "../i18n";
 /** Talks to tools/music-bridge, which plays NetEase Cloud Music on this computer through ncm-cli. */
 const BRIDGE_URL = process.env.NEXT_PUBLIC_MUSIC_BRIDGE_URL ?? "http://127.0.0.1:8765";
 
+/** The music service runs on the student's own computer, so a page opened from a website has none to talk to. */
+export const hasBridge = () => ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
 export type NeteaseSong = { id: string; originalId: string; title: string; artist: string; cover: string | null; playable: boolean };
 export type NeteaseState = { status: string; position: number; duration: number };
 
@@ -24,7 +27,7 @@ async function call<T>(path: string, body?: object): Promise<T> {
 }
 
 export const netease = {
-  status: () => call<{ loggedIn: boolean; message: string }>("/status"),
+  status: () => call<{ loggedIn: boolean }>("/status"),
   search: (keyword: string) => call<{ songs: NeteaseSong[] }>(`/search?keyword=${encodeURIComponent(keyword)}`).then((reply) => reply.songs),
   daily: () => call<{ songs: NeteaseSong[] }>("/daily").then((reply) => reply.songs),
   play: (song: { id: string; originalId: string }) => call("/play", { id: song.id, originalId: song.originalId }),
