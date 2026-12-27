@@ -44,7 +44,7 @@ class EvalConfig(BaseModel):
     strategy: qa.Strategy = "hybrid"
     top_k: int = Field(default=6, ge=1, le=20)
     rewrite: bool = True
-    prompt_version: str = "v2"
+    prompt_version: str = "v3"
     # Off measures retrieval alone and needs no chat model.
     generate: bool = True
     # Retrieval only: search with a hand-written English translation, which shows
