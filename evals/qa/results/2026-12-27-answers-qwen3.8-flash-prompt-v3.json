@@ -1,5 +1,5 @@
 {
-  "note": "Run by the project owner in the evaluation console. Summary only: full answers stay in the local database (run 2). claims_judged_unsupported lists every claim the judge rejected; no case has been reviewed by a person yet.",
+  "note": "Run by the project owner in the evaluation console. Summary only: full answers stay in the local database (run 2). claims_judged_unsupported lists every claim the judge rejected; human_verdicts lists the cases the project owner reviewed (not a random sample).",
   "label": "hybrid · top 6 · prompt v3 · 改写",
   "run_at": "2026-12-27T03:24:22Z",
   "config": {
@@ -71,5 +71,17 @@
     "Q20": [
       "ELT stands for Extract, Load, Transform."
     ]
+  },
+  "human_verdicts": {
+    "Q01": "pass",
+    "Q02": "pass",
+    "Q03": "pass",
+    "Q04": "pass",
+    "Q05": "pass",
+    "Q08": "pass",
+    "Q18": "pass",
+    "Q19": "pass",
+    "Q20": "pass",
+    "Q27": "pass"
   }
 }
