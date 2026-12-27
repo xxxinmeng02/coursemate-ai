@@ -1,7 +1,5 @@
 # RAG Retrieval Foundation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
-
 **Goal:** Retrieve ranked canonical Chunks for a Course and query using PostgreSQL/pgvector while preserving existing ingestion.
 
 **Architecture:** Add vector/configuration fields directly to Chunk, isolate provider calls in embeddings.py, and expose search_course with a Course-filtered database query. A separate backfill module owns generation transactions; retrieval uses the caller's read-only Session. Exact cosine ranking establishes the initial correctness baseline.
