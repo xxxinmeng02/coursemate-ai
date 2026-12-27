@@ -42,6 +42,7 @@ EN: dict[str, str] = {
     # Courses and files
     "课程不存在或已删除": "This course doesn't exist or has been deleted",
     "资料不存在或已删除": "This file doesn't exist or has been deleted",
+    "每个账号最多保存 {n} 份资料，请先删除不需要的资料": "Each account can keep up to {n} files. Delete the ones you no longer need first",
     "内容不存在或已删除": "This item doesn't exist or has been deleted",
     "没能给课程取一个不重复的名称，请换个名称": "Could not find a free name for the course. Please choose another name",
     "检索服务暂时不可用": "Search is not available right now",
