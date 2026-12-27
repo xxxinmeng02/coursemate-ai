@@ -31,7 +31,7 @@
 | 连接大模型 | 使用者选择服务、查看开通和充值教程、填写并测试自己的密钥 |
 | 评测后台 | 对比检索方式和提示词版本，看失败原因、耗时和成本，管理问题案例 |
 
-产品思路见 [产品需求文档](docs/PRD.md)，效果数据见 [评测报告](docs/EVALUATION.md)。
+产品思路见 [产品需求文档](docs/PRD.md)，效果数据见 [评测报告](docs/EVALUATION.md)。早期设计记录保留在 `docs/` 中。
 
 ## 运行
 
@@ -104,7 +104,3 @@ cd apps/web && npm ci && npm test && npm run test:e2e
 ```
 
 设置 `TEST_POSTGRES_URL` 后会同时运行 PostgreSQL 集成测试。
-
-## 开发经过
-
-1.0（课程管理、资料解析、向量检索和检索评测）由 [xxxinmeng02](https://github.com/xxxinmeng02) 和 [TJgreentea](https://github.com/TJgreentea) 合作完成。2.0 由 xxxinmeng02 继续推进。早期设计记录保留在 `docs/` 中。

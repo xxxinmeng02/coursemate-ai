@@ -6,7 +6,7 @@ CourseMate AI 是一个基于课程资料的智能学习助手。学生可以上
 
 项目不仅提供课程问答，还可以生成复习笔记、选择题、判断题和知识点总结。系统的核心目标不是成为一个通用聊天机器人，而是成为一个能够基于指定课程资料进行回答、展示证据来源并减少错误信息的学习工具。
 
-该项目适合作为两人合作的 portfolio project，也可以进一步发展为 HCI、Information Systems、Educational Technology 或 Trustworthy AI 方向的研究原型。
+该项目适合作为 portfolio project，也可以进一步发展为 HCI、Information Systems、Educational Technology 或 Trustworthy AI 方向的研究原型。
 
 ### Project Objectives 项目目的
 
@@ -357,47 +357,7 @@ flowchart TD
 
 ---
 
-## 10. Team Responsibilities 两人分工
-
-### Person A: Product, UX and Frontend
-
-- User research and user stories
-- Figma wireframes
-- Next.js frontend
-- Upload interface
-- Course document library
-- Chat interface
-- Citation cards and PDF navigation
-- Revision notes and quiz UI
-- Accessibility and usability testing
-- Demo video and product documentation
-
-### Person B: Backend, AI and Data
-
-- FastAPI backend
-- Database design
-- File parsing
-- Chunking and metadata
-- Embedding pipeline
-- Vector retrieval
-- RAG prompt design
-- Citation generation and validation
-- Evaluation scripts
-- Deployment configuration
-
-### Shared Responsibilities
-
-- Architecture decisions
-- GitHub issues and project board
-- Pull request reviews
-- Test dataset creation
-- End-to-end integration
-- Evaluation report
-- Final presentation and README
-
----
-
-## 11. Timeline 时间计划
+## 10. Timeline 时间计划
 
 ### Week 1: Planning and Setup
 
@@ -458,7 +418,7 @@ flowchart TD
 
 ---
 
-## 12. Evaluation Plan 评估方式
+## 11. Evaluation Plan 评估方式
 
 ### 12.1 Technical Evaluation
 
@@ -541,7 +501,7 @@ flowchart TD
 
 ---
 
-## 13. Risks and Limitations 风险与限制
+## 12. Risks and Limitations 风险与限制
 
 ### Hallucination
 
@@ -627,9 +587,9 @@ Mitigation:
 - 对 assessment questions 提供概念解释和来源，而不是直接代写。
 - 加入 academic integrity notice。
 
-### Team and Schedule Risk
+### Schedule Risk
 
-两人可能因为技术难度、时间安排或 API 问题延迟项目。
+项目可能因为技术难度、时间安排或 API 问题延迟。
 
 Mitigation:
 
@@ -640,7 +600,7 @@ Mitigation:
 
 ---
 
-## 14. Expected Deliverables 最终成果
+## 13. Expected Deliverables 最终成果
 
 - 可运行的 web application
 - GitHub repository
@@ -657,7 +617,7 @@ Mitigation:
 
 ---
 
-## 15. Success Criteria 成功标准
+## 14. Success Criteria 成功标准
 
 MVP 可以被认为成功，当它满足以下条件：
 

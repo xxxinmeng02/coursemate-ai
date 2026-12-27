@@ -5,7 +5,7 @@
 详细原始日志和环境见 [59 项实际补跑记录](test-runs/2026-10-29-postgres59/README.md)。
 下文测试表保留 10 月 28 日当时的历史状态。
 
-日期：2026-10-28，Australia/Adelaide。工作区基于组员最新 `0112c82`，
+日期：2026-10-28，Australia/Adelaide。工作区基于当时最新的 `0112c82`，
 分支为 `codex/rag-testing-without-api`。本次新增修改只保存在本地，未推送、未合并。
 原有未跟踪工程总结与历史结果均保留。
 
@@ -77,7 +77,7 @@ receipt 在 `.env` 加载后生成，避免实际使用 large 配置却记录为
 它们不能代替当前生产 OpenAI 配置的测试。
 
 本次 [blocked 记录](../evals/retrieval/results/mit-6006-full-openai-blocked-2026-10-28.json)
-故意连接本机无服务端口，验证 CLI 的失败记录；不是对组员原服务或模型可用性的测量。
+故意连接本机无服务端口，验证 CLI 的失败记录；不是对原服务或模型可用性的测量。
 
 可维护性自审：
 
