@@ -1,6 +1,6 @@
 # 2026-10-30 推送前完整后端验证
 
-基线：组员完成测试的 `0112c82`，加本次提交中的本地评估与记录补充。
+基线：已完成测试的 `0112c82`，加本次提交中的本地评估与记录补充。
 结果：**224 passed、2 skipped、1 warning，9.09 秒，退出码 0**。
 
 - [pytest 完整逐项日志](pytest-verbose.log)
@@ -28,4 +28,4 @@ tests/test_retrieval_eval.py::test_live_model_topic_quality
 唯一警告为已有 Starlette/AnyIO BlockingPortal 弃用提示。
 SQL、迁移、事务与并发测试使用真实 PostgreSQL；embedding 调用使用测试替身。
 本次没有生成真实模型的 Recall/MRR 数值，也没有重复调用 Codex 生成实验。
-本次未修改前端，因此浏览器 QA 保留组员及此前复核记录，未在本轮重跑。
+本次未修改前端，因此浏览器 QA 保留此前复核记录，未在本轮重跑。
