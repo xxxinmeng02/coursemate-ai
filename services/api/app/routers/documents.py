@@ -48,7 +48,7 @@ async def upload_document(
         if owned >= most:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"每个账号最多保存 {most} 份资料，请先删除不需要的资料",
+                detail=t("每个账号最多保存 {n} 份资料，请先删除不需要的资料", n=most),
             )
 
     staged_upload: storage.StagedUpload | None = None
