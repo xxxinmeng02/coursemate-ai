@@ -1,7 +1,5 @@
 # Ver2 PDF Processing Reliability Implementation Plan
 
-> **For agentic workers:** Use superpowers:executing-plans to implement this plan inline, with a final independent review. Steps use checkbox syntax for tracking.
-
 **Goal:** Preserve usable PDF chunks across failed refreshes and prevent overlapping attempts from corrupting results.
 
 **Architecture:** Acquire a database write lock on the Content row using a no-op UPDATE RETURNING, then hold it through extraction and replacement in one outer transaction. PostgreSQL serializes the row; file-backed SQLite serializes writers. A savepoint protects the canonical chunks so parse/flush failures can record a consistent status without releasing ownership. No schema changes or processing leases.

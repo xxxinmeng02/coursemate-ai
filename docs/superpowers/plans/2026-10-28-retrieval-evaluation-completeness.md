@@ -1,7 +1,5 @@
 # Retrieval Evaluation Completeness Implementation Plan
 
-> **For agentic workers:** Use superpowers:executing-plans in this session; user chose native execution. No push or merge.
-
 **Goal:** Add proven full-corpus MRR and explicit model provenance to the existing MIT evaluator.
 
 **Architecture:** Reuse source validation to create a manifest and verify the full HTTP ranking. Keep model receipt parsing in a small evaluation-only module shared by the HTTP evaluator and existing local runner; leave production retrieval unchanged.

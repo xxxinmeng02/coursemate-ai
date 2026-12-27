@@ -11,7 +11,7 @@
 <details>
 <summary>演示内容说明</summary>
 
-界面是真实操作的录制，剪掉了等待时间，课程是项目自带的示例课程。问答是 qwen3.8-flash 真实回答的回放；作业拆解、复习资料和练习的内容由 Claude Opus 5.6 生成。网易云那一段没有收录歌曲原声，配乐是项目自带的示例旋律。
+界面是真实操作的录制，剪掉了等待时间，课程是项目自带的示例课程。问答是 qwen3.8-flash 真实回答的回放；作业拆解、复习资料和练习是预先准备的演示内容，不是 qwen3.8-flash 的输出。网易云那一段没有收录歌曲原声，配乐是项目自带的示例旋律。
 
 </details>
 
@@ -107,4 +107,4 @@ cd apps/web && npm ci && npm test && npm run test:e2e
 
 ## 开发经过
 
-1.0（课程管理、资料解析、向量检索和检索评测）由 [xxxinmeng02](https://github.com/xxxinmeng02) 和 [TJgreentea](https://github.com/TJgreentea) 合作完成。2.0 由 xxxinmeng02 继续推进，开发中使用了 AI 编程工具。早期设计记录保留在 `docs/` 中。
+1.0（课程管理、资料解析、向量检索和检索评测）由 [xxxinmeng02](https://github.com/xxxinmeng02) 和 [TJgreentea](https://github.com/TJgreentea) 合作完成。2.0 由 xxxinmeng02 继续推进。早期设计记录保留在 `docs/` 中。
