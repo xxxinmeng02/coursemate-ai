@@ -1,0 +1,75 @@
+{
+  "note": "Run by the project owner in the evaluation console. Summary only: full answers stay in the local database (run 2). claims_judged_unsupported lists every claim the judge rejected; no case has been reviewed by a person yet.",
+  "label": "hybrid · top 6 · prompt v3 · 改写",
+  "run_at": "2026-12-27T03:24:22Z",
+  "config": {
+    "strategy": "hybrid",
+    "top_k": 6,
+    "rewrite": true,
+    "prompt_version": "v3",
+    "generate": true,
+    "reference_query": false,
+    "model": "qwen3.8-flash",
+    "embedding": "local:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2:1536:v1"
+  },
+  "metrics": {
+    "cases": 34,
+    "errors": 0,
+    "hit_at_1": 0.8928571428571429,
+    "hit_at_3": 0.9642857142857143,
+    "hit_at_5": 1.0,
+    "mrr": 0.9315476190476191,
+    "hit_at_5_by_language": {
+      "en": 1.0,
+      "zh": 1.0
+    },
+    "pass_rate": 0.8823529411764706,
+    "refusal_accuracy": 1.0,
+    "over_refusal_rate": 0.0,
+    "quote_verified_rate": 0.9285714285714286,
+    "cites_expected_page_rate": 1.0,
+    "claim_support_rate": 0.9707602339181286,
+    "key_point_coverage": 1.0,
+    "latency_p50_ms": 3223,
+    "latency_p95_ms": 4725,
+    "cost_per_question": 0.0020170294117647057,
+    "failures": {
+      "unsupported": 4
+    }
+  },
+  "counts": {
+    "claims": 171,
+    "claims_unsupported": 5,
+    "citations": 42,
+    "citations_without_a_quote": 3
+  },
+  "calls": {
+    "eval_answer": {
+      "count": 53,
+      "input_tokens": 52507,
+      "output_tokens": 9842,
+      "cost": 0.068579
+    },
+    "eval_judge": {
+      "count": 28,
+      "input_tokens": 34506,
+      "output_tokens": 6729,
+      "cost": 0.0457731
+    }
+  },
+  "claims_judged_unsupported": {
+    "Q03": [
+      "The lack of a single, integrated definition causes confusion and reduces trust in the data."
+    ],
+    "Q08": [
+      "The reason adding daily stock is meaningless is that inventory changes daily."
+    ],
+    "Q18": [
+      "类型一牺牲了历史准确性以简化数据。",
+      "类型二通过保留多个版本来维护完整的历史轨迹。"
+    ],
+    "Q20": [
+      "ELT stands for Extract, Load, Transform."
+    ]
+  }
+}
