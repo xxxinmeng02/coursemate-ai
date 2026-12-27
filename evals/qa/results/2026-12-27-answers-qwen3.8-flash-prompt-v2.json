@@ -1,0 +1,86 @@
+{
+  "note": "Run by the project owner in the evaluation console. Summary only: full answers stay in the local database (run 1). claims_judged_unsupported lists every claim the judge rejected; no case has been reviewed by a person yet.",
+  "label": "hybrid · top 6 · prompt v2 · 改写",
+  "run_at": "2026-12-27T03:16:42Z",
+  "config": {
+    "strategy": "hybrid",
+    "top_k": 6,
+    "rewrite": true,
+    "prompt_version": "v2",
+    "generate": true,
+    "reference_query": false,
+    "model": "qwen3.8-flash",
+    "embedding": "local:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2:1536:v1"
+  },
+  "metrics": {
+    "cases": 34,
+    "errors": 0,
+    "hit_at_1": 0.8571,
+    "hit_at_3": 0.9643,
+    "hit_at_5": 1.0,
+    "mrr": 0.9077,
+    "hit_at_5_by_language": {
+      "en": 1.0,
+      "zh": 1.0
+    },
+    "pass_rate": 0.7941,
+    "refusal_accuracy": 1.0,
+    "over_refusal_rate": 0.0,
+    "quote_verified_rate": 0.8478,
+    "cites_expected_page_rate": 1.0,
+    "claim_support_rate": 0.9451,
+    "key_point_coverage": 1.0,
+    "latency_p50_ms": 3457,
+    "latency_p95_ms": 5660,
+    "cost_per_question": 0.0019623,
+    "failures": {
+      "unsupported": 7
+    }
+  },
+  "counts": {
+    "claims": 182,
+    "claims_unsupported": 10,
+    "citations": 46,
+    "citations_without_a_quote": 7
+  },
+  "calls": {
+    "eval_answer": {
+      "count": 53,
+      "input_tokens": 49520,
+      "output_tokens": 10038,
+      "cost": 0.0667186
+    },
+    "eval_judge": {
+      "count": 28,
+      "input_tokens": 34888,
+      "output_tokens": 7424,
+      "cost": 0.0479552
+    }
+  },
+  "claims_judged_unsupported": {
+    "Q03": [
+      "Lack of shared definitions creates confusion and reduces trust in the data across the organization."
+    ],
+    "Q04": [
+      "By checking these details first, teams avoid building unnecessary dashboards or data models that do not support actual business actions."
+    ],
+    "Q05": [
+      "Choosing the lowest grain preserves flexibility for future analysis.",
+      "Keeping the data at its most granular level ensures that you do not lose information that might be needed for specific questions later on."
+    ],
+    "Q08": [
+      "Adding Monday's stock to Tuesday's stock is meaningless because the inventory changes daily."
+    ],
+    "Q09": [
+      "The database log records all changes, including deletions.",
+      "CDC is more reliable than timestamps for ensuring that your data warehouse stays in sync with the source system during incremental loads."
+    ],
+    "Q20": [
+      "ELT stands for Extract, Load, Transform."
+    ],
+    "Q21": [
+      "这会导致数据量翻倍或统计错误。",
+      "确保幂等性是保证数据准确性和一致性的关键要求。"
+    ]
+  }
+}
