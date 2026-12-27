@@ -1,5 +1,5 @@
 {
-  "note": "Run by the project owner in the evaluation console. Summary only: full answers stay in the local database (run 1). claims_judged_unsupported lists every claim the judge rejected; no case has been reviewed by a person yet.",
+  "note": "Run by the project owner in the evaluation console. Summary only: full answers stay in the local database (run 1). claims_judged_unsupported lists every claim the judge rejected; human_verdicts lists the cases the project owner reviewed (not a random sample).",
   "label": "hybrid · top 6 · prompt v2 · 改写",
   "run_at": "2026-12-27T03:16:42Z",
   "config": {
@@ -82,5 +82,19 @@
       "这会导致数据量翻倍或统计错误。",
       "确保幂等性是保证数据准确性和一致性的关键要求。"
     ]
+  },
+  "human_verdicts": {
+    "Q01": "pass",
+    "Q03": "pass",
+    "Q04": "fail",
+    "Q05": "pass",
+    "Q06": "pass",
+    "Q08": "pass",
+    "Q09": "pass",
+    "Q20": "pass",
+    "Q21": "pass",
+    "Q24": "pass",
+    "Q25": "pass",
+    "Q27": "pass"
   }
 }
