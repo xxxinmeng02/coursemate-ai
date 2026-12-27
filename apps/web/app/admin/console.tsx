@@ -78,7 +78,7 @@ function Evals() {
   const { model } = useModel();
   const prompts = useGet<{ feature: string; version: string; active: boolean }[]>("/admin/prompts");
   const [strategy, setStrategy] = useState("hybrid");
-  const [prompt, setPrompt] = useState("v2");
+  const [prompt, setPrompt] = useState("v3");
   const [rewrite, setRewrite] = useState(true);
   const [mode, setMode] = useState("");
   const [open, setOpen] = useState<number | null>(null);

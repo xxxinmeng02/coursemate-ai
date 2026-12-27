@@ -5,7 +5,7 @@ from pathlib import Path
 PROMPT_DIR = Path(__file__).with_name("prompts")
 # What the product uses now. Evaluations may choose any version on disk.
 ACTIVE = {
-    "answer": "v2", "rewrite": "v1", "assignment": "v2", "study": "v2",
+    "answer": "v3", "rewrite": "v1", "assignment": "v2", "study": "v2",
     "quiz": "v2", "grade": "v2", "judge": "v1",
 }
 
