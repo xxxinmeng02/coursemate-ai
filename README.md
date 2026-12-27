@@ -4,9 +4,9 @@
 
 ## 演示
 
-[![CourseMate AI 功能演示，点击观看完整视频](docs/assets/demo/preview.webp)](docs/assets/demo/coursemate-demo.mp4)
+[![CourseMate AI 功能演示，点击下载完整视频](docs/assets/demo/preview.webp)](docs/assets/demo/coursemate-demo.mp4?raw=true)
 
-[观看完整演示](docs/assets/demo/coursemate-demo.mp4)（3 分 17 秒，中文字幕）。页面不能直接播放时，点“Download raw file”下载后观看。
+上面是 27 秒的片段。[下载完整演示视频](docs/assets/demo/coursemate-demo.mp4?raw=true)（3 分 17 秒，1080p，约 32 MB，中文字幕）。
 
 <details>
 <summary>演示内容说明</summary>
