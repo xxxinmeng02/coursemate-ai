@@ -2,6 +2,19 @@
 
 面向用中文思考、读英文课件的留学生的课程学习助手。它依据你上传的资料回答问题，并让每个回答都能对照原文核实；再把作业、练习结果和考试日期连成一份学习计划。
 
+## 演示
+
+[![CourseMate AI 功能演示，点击观看完整视频](docs/assets/demo/preview.webp)](docs/assets/demo/coursemate-demo.mp4)
+
+[观看完整演示](docs/assets/demo/coursemate-demo.mp4)（3 分 17 秒，中文字幕）。页面不能直接播放时，点“Download raw file”下载后观看。
+
+<details>
+<summary>演示内容说明</summary>
+
+界面是真实操作的录制，剪掉了等待时间，课程是项目自带的示例课程。问答是 qwen3.8-flash 真实回答的回放；作业拆解、复习资料和练习的内容由 Claude Opus 5.6 生成。网易云那一段没有收录歌曲原声，配乐是项目自带的示例旋律。
+
+</details>
+
 ## 能做什么
 
 | 功能 | 做法 |
